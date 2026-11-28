@@ -1,0 +1,37 @@
+appId: com.avelog.app
+productName: Avelog
+copyright: Copyright © 2026 Avelog
+directories:
+  output: release
+  buildResources: build
+files:
+  - out/**/*
+  - node_modules/**/*
+  - package.json
+  - '!**/*.map'
+  - '!**/*.md'
+  - '!**/*.ts'
+  - '!**/*.tsx'
+  - '!**/*.mts'
+  - '!**/*.cts'
+asar: true
+compression: maximum
+electronLanguages:
+  - en-US
+  - pt-BR
+  - pt-PT
+extraResources:
+  - from: build/icon.ico
+    to: icon.ico
+win:
+  icon: build/icon.ico
+  target:
+    - target: portable
+      arch:
+        - x64
+    - target: zip
+      arch:
+        - x64
+artifactName: Avelog-${version}-portatil.${ext}
+portable:
+  requestExecutionLevel: user
