@@ -107,7 +107,7 @@ function TerminalPaneView({ tab, pane, active, dropTarget }: TerminalPaneProps):
       fontFamily: fontStack(initialSettings.fontFamily),
       fontSize: initialSettings.fontSize,
       fontWeight: '400',
-      fontWeightBold: '600',
+      fontWeightBold: '400',
       lineHeight: 1.15,
       letterSpacing: 0,
       cursorStyle: initialSettings.cursorStyle,

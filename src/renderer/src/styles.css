@@ -377,6 +377,12 @@ kbd {
   padding: 0;
   border-bottom: 0;
   background: transparent;
+  -webkit-app-region: drag;
+}
+
+/* As abas e os botões continuam clicáveis; os vãos da barra movem a janela. */
+.titlebar .tabbar .tab,
+.titlebar .tabbar-actions {
   -webkit-app-region: no-drag;
 }
 
@@ -1204,9 +1210,11 @@ kbd {
 
 .tab.active {
   background: var(--panel-2);
-  border-color: var(--border);
+  border-color: var(--accent-border);
   color: var(--text);
-  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.16);
+  box-shadow:
+    inset 0 0 0 1px color-mix(in srgb, var(--accent) 16%, transparent),
+    0 1px 4px rgba(0, 0, 0, 0.16);
 }
 
 .tab[draggable='true'] {
