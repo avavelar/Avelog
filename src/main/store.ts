@@ -4,7 +4,6 @@ import fs from 'node:fs'
 import os from 'node:os'
 import path from 'node:path'
 import type { ParsedKey } from 'ssh2'
-import ssh2 from 'ssh2'
 import { ACCENT_COLORS, DEFAULT_ACCENT } from '@shared/types'
 import type {
   AuthMethod,
@@ -250,6 +249,8 @@ export class Store {
    * Chaves já importadas (ou removidas pelo usuário) não são recriadas.
    */
   importSshKeys(): void {
+    // Carrega o ssh2 só quando a importação roda, depois da janela ser criada.
+    const ssh2 = require('ssh2') as typeof import('ssh2')
     const sshDir = path.join(os.homedir(), '.ssh')
     let entries: fs.Dirent[]
     try {
@@ -541,8 +542,9 @@ export class Store {
       else if (typeof input.passphrase === 'string' && input.passphrase.length > 0) passphrase = input.passphrase
       else if (existing?.passphraseEnc) passphrase = decrypt(existing.passphraseEnc)
 
-      let parsed: ReturnType<typeof ssh2.utils.parseKey>
+      let parsed: ParsedKey | ParsedKey[] | Error
       try {
+        const ssh2 = require('ssh2') as typeof import('ssh2')
         parsed = ssh2.utils.parseKey(privateKey, passphrase)
       } catch (error) {
         throw new Error(`Chave privada inválida: ${(error as Error).message}`)

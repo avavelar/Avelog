@@ -13,7 +13,7 @@
     "build": "electron-vite build",
     "typecheck": "tsc --noEmit -p tsconfig.node.json && tsc --noEmit -p tsconfig.web.json",
     "icon": "node scripts/make-icon.mjs",
-    "dist": "npm run build && electron-builder --win portable zip",
+    "dist": "npm run build && electron-builder --win portable && electron-builder --win zip -c.compression=normal",
     "dist:portable": "npm run build && electron-builder --win portable"
   },
   "dependencies": {

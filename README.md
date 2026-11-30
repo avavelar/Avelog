@@ -7,7 +7,9 @@ Terminal SSH e Telnet portátil para Windows 11, com interface em português.
 O app não precisa de instalação. Escolha um dos arquivos em `release`:
 
 - `Avelog-1.0.0-portatil.exe` — executável único, ideal para levar em pendrive.
-- `Avelog-1.0.0-portatil.zip` — basta extrair a pasta e executar `Avelog.exe`.
+  É maior porque o conteúdo fica sem compressão para abrir mais rápido.
+- `Avelog-1.0.0-portatil.zip` — menor; basta extrair a pasta e executar
+  `Avelog.exe`. Depois da primeira extração, abre rapidamente.
 
 Na primeira execução, o Avelog cria a pasta `AvelogData` ao lado do executável
 (no caso do `.exe` portátil, ao lado do arquivo que você executou). Todos os
@@ -41,6 +43,8 @@ o app, copie o executável e a pasta `AvelogData` juntos.
   conexão Telnet), o painel fecha automaticamente; se era o último, a aba
   também fecha. Apenas falhas de conexão mantêm o painel aberto com o aviso e o
   botão **Reconectar**.
+- Barra superior única com logo, abas e ações; o terminal da sessão ativa
+  recebe o foco do teclado automaticamente ao conectar ou trocar de aba.
 - Barra lateral recolhível pelo botão no canto superior esquerdo ou por
   `Ctrl+Shift+B`.
 - Cofre de hosts com grupos, favoritos, tags e busca (`Ctrl+K`). Hosts sem
@@ -107,7 +111,9 @@ Verificações e build:
 & .\.tools\node\npm.cmd run dist
 ```
 
-`npm run dist` gera o executável portátil e o zip em `release/`.
+`npm run dist` gera o executável portátil e o zip em `release/`. O `.exe` usa
+armazenamento sem compressão para iniciar mais rápido; o `.zip` usa compressão
+normal para ficar menor.
 
 ### Servidores de teste
 

@@ -190,7 +190,7 @@ export function TabBar(): React.JSX.Element {
                 }}
                 aria-label={`Fechar ${tabTitle}`}
               >
-                <X size={13} />
+                <X size={15} />
               </button>
             </div>
           )

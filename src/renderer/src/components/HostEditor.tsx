@@ -188,7 +188,6 @@ export function HostEditor(): React.JSX.Element | null {
             data-autofocus
             value={label}
             onChange={(event) => setLabel(event.target.value)}
-            placeholder="Ex.: Servidor de produção"
             spellCheck={false}
           />
         </div>
@@ -222,7 +221,6 @@ export function HostEditor(): React.JSX.Element | null {
               id="host-address"
               value={address}
               onChange={(event) => setAddress(event.target.value)}
-              placeholder="192.168.0.10 ou servidor.exemplo.com"
               spellCheck={false}
             />
           </div>
@@ -282,7 +280,6 @@ export function HostEditor(): React.JSX.Element | null {
             id="host-tags"
             value={tags}
             onChange={(event) => setTags(event.target.value)}
-            placeholder="produção, banco, cliente-x"
             spellCheck={false}
           />
           <span className="field-hint">Separe as tags por vírgula.</span>
@@ -317,7 +314,6 @@ export function HostEditor(): React.JSX.Element | null {
                 id="host-user"
                 value={username}
                 onChange={(event) => setUsername(event.target.value)}
-                placeholder="root, ubuntu, admin…"
                 spellCheck={false}
               />
             </div>

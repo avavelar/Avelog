@@ -2,7 +2,7 @@ import { BrowserWindow, dialog, shell, type WebContents } from 'electron'
 import crypto from 'node:crypto'
 import net from 'node:net'
 import path from 'node:path'
-import { Client, type AnyAuthMethod, type ClientChannel, type ConnectConfig } from 'ssh2'
+import type { AnyAuthMethod, Client, ClientChannel, ConnectConfig } from 'ssh2'
 import type {
   ConnectResult,
   ConnectionRequest,
@@ -196,6 +196,8 @@ export class ConnectionManager {
     key: { privateKey: string; passphrase?: string } | undefined,
     autoKeys: Array<{ privateKey: string; passphrase?: string }>
   ): void {
+    // Carrega o ssh2 apenas na primeira conexão SSH, fora da inicialização.
+    const { Client } = require('ssh2') as typeof import('ssh2')
     const client = new Client()
     conn.ssh = client
 

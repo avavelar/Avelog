@@ -6,7 +6,6 @@ import { getTerminal } from '@renderer/lib/terminalRegistry'
 import { activePane, useStore } from '@renderer/store/useStore'
 import { TitleBar } from '@renderer/components/TitleBar'
 import { Sidebar } from '@renderer/components/Sidebar'
-import { TabBar } from '@renderer/components/TabBar'
 import { EmptyState } from '@renderer/components/EmptyState'
 import { StatusBar } from '@renderer/components/StatusBar'
 import { HostEditor } from '@renderer/components/HostEditor'
@@ -237,7 +236,6 @@ export default function App(): React.JSX.Element {
       <div className={cn('app-body', !sidebarVisible && 'sidebar-hidden')}>
         <Sidebar />
         <main className="main">
-          <TabBar />
           <div className="main-content">
             {tabs.length === 0 ? (
               <EmptyState />

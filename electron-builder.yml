@@ -14,8 +14,14 @@ files:
   - '!**/*.tsx'
   - '!**/*.mts'
   - '!**/*.cts'
+  - '!node_modules/lucide-react/**'
+  - '!node_modules/react/**'
+  - '!node_modules/react-dom/**'
+  - '!node_modules/scheduler/**'
+  - '!node_modules/zustand/**'
+  - '!node_modules/@xterm/**'
 asar: true
-compression: maximum
+compression: store
 electronLanguages:
   - en-US
   - pt-BR
@@ -35,3 +41,4 @@ win:
 artifactName: Avelog-${version}-portatil.${ext}
 portable:
   requestExecutionLevel: user
+  useZip: true

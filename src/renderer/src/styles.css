@@ -25,6 +25,7 @@
   --danger-soft: rgba(255, 107, 107, 0.12);
   --success: #3ddc97;
   --success-soft: rgba(61, 220, 151, 0.12);
+  --moss: #9db38f;
   --warning: #ffb454;
   --warning-soft: rgba(255, 180, 84, 0.12);
   --terminal-bg: #080b10;
@@ -33,7 +34,7 @@
   --shadow-sm: 0 4px 14px rgba(0, 0, 0, 0.22);
   --font-ui: "Segoe UI Variable Text", "Segoe UI", system-ui, -apple-system, "Helvetica Neue", sans-serif;
   --font-mono: "Cascadia Mono", "Cascadia Code", Consolas, "Courier New", monospace;
-  --titlebar-height: 40px;
+  --titlebar-height: 42px;
 }
 
 [data-theme='midnight'] {
@@ -69,6 +70,7 @@
   --danger-soft: rgba(217, 45, 63, 0.09);
   --success: #168a5b;
   --success-soft: rgba(22, 138, 91, 0.1);
+  --moss: #5f7d5a;
   --warning: #a76a00;
   --warning-soft: rgba(167, 106, 0, 0.1);
   --accent-text: color-mix(in srgb, var(--accent) 45%, #0b1220);
@@ -343,8 +345,8 @@ kbd {
   flex-shrink: 0;
   display: flex;
   align-items: center;
-  gap: 14px;
-  padding: 0 150px 0 14px;
+  gap: 8px;
+  padding: 0 150px 0 10px;
   border-bottom: 1px solid var(--border);
   background: color-mix(in srgb, var(--bg-elevated) 86%, transparent);
   -webkit-app-region: drag;
@@ -352,66 +354,30 @@ kbd {
   z-index: 30;
 }
 
-.titlebar-sidebar-toggle {
+.titlebar button {
   -webkit-app-region: no-drag;
+}
+
+.titlebar-sidebar-toggle {
   flex-shrink: 0;
 }
 
 .titlebar-brand {
   display: flex;
   align-items: center;
-  gap: 8px;
-  min-width: 108px;
+  justify-content: center;
+  flex-shrink: 0;
+  padding-right: 2px;
 }
 
-.titlebar-name {
-  font-size: 13.5px;
-  font-weight: 700;
-  letter-spacing: 0.01em;
-}
-
-.titlebar-search {
-  -webkit-app-region: no-drag;
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  width: min(360px, 32vw);
-  height: 27px;
-  padding: 0 8px 0 10px;
-  border: 1px solid var(--border);
-  border-radius: 7px;
-  background: var(--panel);
-  color: var(--muted);
-  font-size: 11px;
-  text-align: left;
-  transition:
-    border-color 120ms ease,
-    background 120ms ease;
-}
-
-.titlebar-search:hover {
-  border-color: var(--border-strong);
-  background: var(--panel-2);
-}
-
-.titlebar-search span {
+.titlebar .tabbar {
   flex: 1;
-  overflow: hidden;
-  white-space: nowrap;
-  text-overflow: ellipsis;
-}
-
-.titlebar-search kbd {
-  height: 16px;
-  font-size: 8.5px;
-}
-
-.titlebar-actions {
+  min-width: 0;
+  height: 100%;
+  padding: 0;
+  border-bottom: 0;
+  background: transparent;
   -webkit-app-region: no-drag;
-  margin-left: auto;
-  display: flex;
-  align-items: center;
-  gap: 5px;
 }
 
 /* ============================================================
@@ -1341,9 +1307,9 @@ kbd {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 19px;
-  height: 19px;
-  border-radius: 4px;
+  width: 22px;
+  height: 22px;
+  border-radius: 5px;
   color: var(--muted-2);
   opacity: 0;
 }
@@ -1681,6 +1647,11 @@ kbd {
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
+}
+
+.pane-title.connected {
+  color: var(--moss);
+  font-weight: 400;
 }
 
 .pane-address {
@@ -3374,10 +3345,6 @@ kbd {
    ============================================================ */
 
 @media (max-width: 1180px) {
-  .titlebar-search {
-    display: none;
-  }
-
   .pane-address {
     display: none;
   }

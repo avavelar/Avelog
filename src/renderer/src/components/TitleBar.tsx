@@ -1,21 +1,12 @@
-import { KeyRound, PanelLeft, PanelLeftClose, Plus, Search, Settings } from 'lucide-react'
+import { PanelLeft, PanelLeftClose, Settings } from 'lucide-react'
 import { useStore } from '@renderer/store/useStore'
 import { Logo } from './Logo'
+import { TabBar } from './TabBar'
 
 export function TitleBar(): React.JSX.Element {
   const sidebarVisible = useStore((state) => state.sidebarVisible)
   const toggleSidebar = useStore((state) => state.toggleSidebar)
-  const setHostPickerOpen = useStore((state) => state.setHostPickerOpen)
-  const setKeysOpen = useStore((state) => state.setKeysOpen)
   const setSettingsOpen = useStore((state) => state.setSettingsOpen)
-  const setSidebarMode = useStore((state) => state.setSidebarMode)
-  const setSidebarVisible = useStore((state) => state.setSidebarVisible)
-
-  const focusSearch = (): void => {
-    setSidebarVisible(true)
-    setSidebarMode('hosts')
-    window.requestAnimationFrame(() => document.getElementById('host-search')?.focus())
-  }
 
   return (
     <header className="titlebar">
@@ -28,29 +19,15 @@ export function TitleBar(): React.JSX.Element {
         {sidebarVisible ? <PanelLeftClose size={16} /> : <PanelLeft size={16} />}
       </button>
 
-      <div className="titlebar-brand">
-        <Logo size={24} />
-        <span className="titlebar-name">Avelog</span>
+      <div className="titlebar-brand" title="Avelog">
+        <Logo size={22} />
       </div>
 
-      <button type="button" className="titlebar-search" onClick={focusSearch} title="Buscar hosts (Ctrl+K)">
-        <Search size={13} />
-        <span>Buscar hosts, grupos e tags</span>
-        <kbd>Ctrl K</kbd>
+      <TabBar />
+
+      <button type="button" className="icon-btn" title="Configurações (Ctrl+,)" onClick={() => setSettingsOpen(true)}>
+        <Settings size={17} />
       </button>
-
-      <div className="titlebar-actions">
-        <button type="button" className="btn btn-primary btn-sm" onClick={() => setHostPickerOpen(true)}>
-          <Plus size={15} />
-          Nova conexão
-        </button>
-        <button type="button" className="icon-btn" title="Chaves SSH" onClick={() => setKeysOpen(true)}>
-          <KeyRound size={17} />
-        </button>
-        <button type="button" className="icon-btn" title="Configurações (Ctrl+,)" onClick={() => setSettingsOpen(true)}>
-          <Settings size={17} />
-        </button>
-      </div>
     </header>
   )
 }

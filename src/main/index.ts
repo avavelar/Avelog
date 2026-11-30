@@ -33,11 +33,6 @@ if (!gotLock) {
 
   app.whenReady().then(() => {
     store = new Store(dataDir.dir)
-    try {
-      store.importSshKeys()
-    } catch (error) {
-      console.error('Não foi possível importar chaves de ~/.ssh:', error)
-    }
     connections = new ConnectionManager(store, () => mainWindow)
 
     registerIpc({
@@ -49,6 +44,14 @@ if (!gotLock) {
 
     Menu.setApplicationMenu(null)
     createWindow()
+
+    // A janela já começou a carregar; a importação de ~/.ssh roda em seguida,
+    // antes de o renderer pedir o estado, para a lista já vir atualizada.
+    try {
+      store.importSshKeys()
+    } catch (error) {
+      console.error('Não foi possível importar chaves de ~/.ssh:', error)
+    }
   })
 
   app.on('activate', () => {
@@ -74,7 +77,7 @@ function createWindow(): void {
     titleBarOverlay: {
       color: '#0b0e14',
       symbolColor: '#c3c9d4',
-      height: 40
+      height: 42
     },
     webPreferences: {
       preload: path.join(__dirname, '../preload/index.js'),

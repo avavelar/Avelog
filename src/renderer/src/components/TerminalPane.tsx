@@ -332,16 +332,23 @@ function TerminalPaneView({ tab, pane, active, dropTarget }: TerminalPaneProps):
   }, [settings])
 
   useEffect(() => {
-    if (!active) return
+    if (!active || pane.status !== 'connected') return
+    const term = termRef.current
+    if (!term) return
     const raf = window.requestAnimationFrame(() => {
       try {
         fitRef.current?.fit()
       } catch {
         // ignora
       }
+      // Não rouba o foco durante o arrasto de abas ou painéis: o foco só é
+      // devolvido ao terminal quando a sessão fica ativa sem arrasto em curso.
+      const state = useStore.getState()
+      if (state.draggingPane || state.draggingTabId) return
+      if (termRef.current === term) term.focus()
     })
     return () => window.cancelAnimationFrame(raf)
-  }, [active])
+  }, [active, pane.status])
 
   useEffect(() => {
     if (pane.status === 'connected' || pane.status === 'connecting') setBannerDismissed(false)
@@ -434,7 +441,7 @@ function TerminalPaneView({ tab, pane, active, dropTarget }: TerminalPaneProps):
           {tab.panes.length > 1 ? <GripVertical size={12} className="pane-grip" /> : null}
           <span className={cn('status-dot', pane.status)} />
           <span className="pane-protocol">{protocolLabel(pane.protocol)}</span>
-          <span className="pane-title">{pane.title}</span>
+          <span className={cn('pane-title', pane.status === 'connected' && 'connected')}>{pane.title}</span>
           <span className="pane-address">
             {pane.username ? `${pane.username}@` : ''}
             {pane.address}:{pane.port}

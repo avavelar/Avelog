@@ -202,7 +202,7 @@ export function registerIpc({ store, connections, getWindow, dataDir }: IpcConte
       win.setTitleBarOverlay({
         color: typeof colors?.color === 'string' ? colors.color : '#0b0e14',
         symbolColor: typeof colors?.symbolColor === 'string' ? colors.symbolColor : '#c3c9d4',
-        height: 40
+        height: 42
       })
     } catch {
       // overlay indisponível
