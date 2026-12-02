@@ -1,6 +1,6 @@
 {
   "name": "avelog",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "description": "Avelog - Terminal SSH e Telnet portátil para Windows",
   "main": "./out/main/index.js",
   "author": "Avelog",

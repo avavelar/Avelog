@@ -43,7 +43,7 @@ export function StatusBar(): React.JSX.Element {
         <span className="statusbar-separator">•</span>
         <span title={appInfo?.dataDir}>{appInfo?.portable ? 'Portátil' : 'Local'}</span>
         <span className="statusbar-separator">•</span>
-        <span>v{appInfo?.version ?? '1.0.0'}</span>
+        <span>v{appInfo?.version ?? '1.1.0'}</span>
         <Circle size={5} className="statusbar-dot" fill="currentColor" />
       </div>
     </footer>
