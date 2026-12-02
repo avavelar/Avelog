@@ -7,13 +7,13 @@ import { WebglAddon } from '@xterm/addon-webgl'
 import {
   ChevronDown,
   ChevronUp,
-  Circle,
   Columns2,
   Eraser,
   GripVertical,
   KeyRound,
   Pencil,
   RefreshCw,
+  Rows2,
   Search,
   Square,
   X
@@ -464,7 +464,7 @@ function TerminalPaneView({ tab, pane, active, dropTarget }: TerminalPaneProps):
             disabled={!pane.log && pane.status !== 'connected'}
             onClick={() => void useStore.getState().toggleLog(pane.connectionId)}
           >
-            {pane.log ? <Square size={11} fill="currentColor" /> : <Circle size={11} fill="currentColor" />}
+            <Square size={11} fill="currentColor" />
           </button>
           <button
             type="button"
@@ -485,14 +485,18 @@ function TerminalPaneView({ tab, pane, active, dropTarget }: TerminalPaneProps):
           <button
             type="button"
             className="pane-action"
-            title="Dividir terminal"
-            disabled={tab.panes.length >= 4}
-            onClick={() => {
-              useStore.getState().setActivePane(tab.id, pane.id)
-              useStore.getState().splitActive()
-            }}
+            title="Dividir à direita"
+            onClick={() => useStore.getState().splitPaneAt(tab.id, pane.id, 'right')}
           >
             <Columns2 size={14} />
+          </button>
+          <button
+            type="button"
+            className="pane-action"
+            title="Dividir abaixo"
+            onClick={() => useStore.getState().splitPaneAt(tab.id, pane.id, 'bottom')}
+          >
+            <Rows2 size={14} />
           </button>
           {pane.status === 'error' || pane.status === 'disconnected' ? (
             <button type="button" className="pane-action" title="Reconectar" onClick={reconnect}>

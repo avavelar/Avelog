@@ -1,6 +1,7 @@
 export type Protocol = 'ssh' | 'telnet'
 export type ConnectionStatus = 'connecting' | 'connected' | 'disconnected' | 'error'
-export type ThemeName = 'dark' | 'midnight' | 'light'
+export const THEME_NAMES = ['dark', 'midnight', 'graphite', 'ocean', 'forest', 'light'] as const
+export type ThemeName = (typeof THEME_NAMES)[number]
 export const ACCENT_NAMES = [
   'violet',
   'blue',

@@ -13,6 +13,15 @@ import type {
   Settings
 } from '@shared/types'
 import { api } from '@renderer/lib/api'
+import {
+  collectPaneIds,
+  insertPaneLayout,
+  paneLayout,
+  removePaneLayout,
+  replacePaneLayout,
+  splitRootLayout
+} from '@renderer/lib/layout'
+import type { DropZone, LayoutNode, SplitZone } from '@renderer/lib/layout'
 import { markConnectionTransfer } from '@renderer/lib/transferRegistry'
 import { errorMessage, formatBytes } from '@renderer/lib/utils'
 
@@ -34,9 +43,7 @@ export interface PaneState {
   connectedAt?: number
 }
 
-export type SplitZone = 'left' | 'right' | 'top' | 'bottom'
-export type DropZone = SplitZone | 'center'
-export type SplitLayout = 'columns' | 'rows'
+export type { DropZone, SplitZone } from '@renderer/lib/layout'
 
 export interface PaneDrag {
   tabId: string
@@ -49,7 +56,7 @@ export interface TabState {
   protocol: Protocol
   panes: PaneState[]
   activePaneId: string
-  layout: SplitLayout
+  layout: LayoutNode
 }
 
 export interface Toast {
@@ -112,7 +119,7 @@ interface UIState {
   closePane: (tabId: string, paneId: string) => void
   setActiveTab: (tabId: string) => void
   setActivePane: (tabId: string, paneId: string) => void
-  splitActive: () => void
+  splitActive: (zone?: SplitZone) => void
   splitPaneAt: (tabId: string, paneId: string, zone: SplitZone) => void
   movePaneToTab: (sourceTabId: string, targetTabId: string, zone: SplitZone) => void
   moveTab: (sourceTabId: string, targetTabId: string, position: 'before' | 'after') => void
@@ -191,7 +198,7 @@ function makeTab(pane: PaneState, protocol: Protocol, title: string): TabState {
     protocol,
     panes: [pane],
     activePaneId: pane.id,
-    layout: 'columns'
+    layout: paneLayout(pane.id)
   }
 }
 
@@ -346,12 +353,18 @@ export const useStore = create<UIState>()((set, get) => ({
       return
     }
     api.connections.disconnect(pane.connectionId)
-    const index = tab.panes.findIndex((item) => item.id === paneId)
+    const order = collectPaneIds(tab.layout)
+    const index = order.indexOf(paneId)
+    const layout = removePaneLayout(tab.layout, paneId)
+    if (!layout) return
     const panes = tab.panes.filter((item) => item.id !== paneId)
+    const remaining = collectPaneIds(layout)
     const activePaneId =
-      tab.activePaneId === paneId ? panes[Math.min(index, panes.length - 1)]?.id ?? panes[0].id : tab.activePaneId
+      tab.activePaneId === paneId
+        ? remaining[Math.min(Math.max(index, 0), remaining.length - 1)] ?? remaining[0]
+        : tab.activePaneId
     set((current) => ({
-      tabs: current.tabs.map((item) => (item.id === tabId ? { ...item, panes, activePaneId } : item)),
+      tabs: current.tabs.map((item) => (item.id === tabId ? { ...item, panes, layout, activePaneId } : item)),
       draggingPane:
         current.draggingPane?.tabId === tabId && current.draggingPane.paneId === paneId
           ? null
@@ -366,10 +379,10 @@ export const useStore = create<UIState>()((set, get) => ({
       tabs: state.tabs.map((tab) => (tab.id === tabId ? { ...tab, activePaneId: paneId } : tab))
     })),
 
-  splitActive: () => {
+  splitActive: (zone = 'right') => {
     const current = activePane(get())
     if (!current) return
-    get().splitPaneAt(current.tab.id, current.pane.id, 'right')
+    get().splitPaneAt(current.tab.id, current.pane.id, zone)
   },
 
   splitPaneAt: (tabId, paneId, zone) => {
@@ -377,10 +390,6 @@ export const useStore = create<UIState>()((set, get) => ({
     const tab = state.tabs.find((item) => item.id === tabId)
     const source = tab?.panes.find((item) => item.id === paneId)
     if (!tab || !source) return
-    if (tab.panes.length >= 4) {
-      get().addToast({ kind: 'info', title: 'Limite de painéis', message: 'Cada aba comporta até 4 terminais.' })
-      return
-    }
 
     const clone: PaneState = {
       ...source,
@@ -395,7 +404,7 @@ export const useStore = create<UIState>()((set, get) => ({
     const insertAt = zone === 'left' || zone === 'top' ? index : index + 1
     const panes = [...tab.panes]
     panes.splice(insertAt, 0, clone)
-    const layout: SplitLayout = zone === 'left' || zone === 'right' ? 'columns' : 'rows'
+    const layout = insertPaneLayout(tab.layout, paneId, clone.id, zone)
 
     set((current) => ({
       tabs: current.tabs.map((item) =>
@@ -412,32 +421,27 @@ export const useStore = create<UIState>()((set, get) => ({
     const state = get()
     const source = state.tabs.find((tab) => tab.id === sourceTabId)
     const target = state.tabs.find((tab) => tab.id === targetTabId)
-    if (!source || !target) {
-      set({ draggingTabId: null })
-      return
-    }
-    if (source.panes.length === 0 || target.panes.length + source.panes.length > 4) {
-      get().addToast({ kind: 'info', title: 'Limite de painéis', message: 'Cada aba comporta até 4 terminais.' })
+    if (!source || !target || source.panes.length === 0) {
       set({ draggingTabId: null })
       return
     }
 
-    // Arrastar uma aba move todos os seus painéis, preservando as sessões.
+    // Arrastar uma aba move todos os seus painéis, preservando as sessões e a
+    // árvore de divisões construída nela.
     for (const pane of source.panes) markConnectionTransfer(pane.connectionId)
 
-    let tabs = state.tabs.filter((tab) => tab.id !== sourceTabId)
     const insertBefore = zone === 'left' || zone === 'top'
     const targetPanes = insertBefore
       ? [...source.panes, ...target.panes]
       : [...target.panes, ...source.panes]
-    const layout: SplitLayout = zone === 'left' || zone === 'right' ? 'columns' : 'rows'
+    const layout = splitRootLayout(target.layout, source.layout, zone)
     const activePaneId = source.panes.some((pane) => pane.id === source.activePaneId)
       ? source.activePaneId
       : source.panes[0].id
 
-    tabs = tabs.map((tab) =>
-      tab.id === targetTabId ? { ...tab, panes: targetPanes, activePaneId, layout } : tab
-    )
+    const tabs = state.tabs
+      .filter((tab) => tab.id !== sourceTabId)
+      .map((tab) => (tab.id === targetTabId ? { ...tab, panes: targetPanes, activePaneId, layout } : tab))
     set({ tabs, activeTabId: targetTabId, draggingTabId: null })
   },
 
@@ -497,11 +501,19 @@ export const useStore = create<UIState>()((set, get) => ({
           const currentTarget = currentTab?.panes.find((item) => item.id === targetPaneId)
           const currentSource = currentTab?.panes.find((item) => item.id === sourcePaneId)
           if (!currentTab || !currentTarget || !currentSource) return
+          const withoutSource = removePaneLayout(currentTab.layout, sourcePaneId)
+          if (!withoutSource) return
+          const layout = replacePaneLayout(withoutSource, targetPaneId, sourcePaneId)
           api.connections.disconnect(currentTarget.connectionId)
           set((state) => ({
             tabs: state.tabs.map((tab) =>
               tab.id === targetTabId
-                ? { ...tab, panes: tab.panes.filter((item) => item.id !== targetPaneId), activePaneId: sourcePaneId }
+                ? {
+                    ...tab,
+                    panes: tab.panes.filter((item) => item.id !== targetPaneId),
+                    activePaneId: sourcePaneId,
+                    layout
+                  }
                 : tab
             )
           }))
@@ -511,45 +523,52 @@ export const useStore = create<UIState>()((set, get) => ({
     }
 
     if (sourceTabId === targetTabId) {
-      if (target.panes.length <= 1 || targetPaneId === sourcePaneId) {
+      if (zone === 'center' || target.panes.length <= 1 || targetPaneId === sourcePaneId) {
         set({ draggingPane: null })
         return
       }
-      const remaining = target.panes.filter((item) => item.id !== sourcePaneId)
-      const insertBefore = zone === 'left' || zone === 'top'
-      const targetIndex = targetPaneId ? remaining.findIndex((item) => item.id === targetPaneId) : -1
-      const insertAt =
-        targetIndex >= 0 ? (insertBefore ? targetIndex : targetIndex + 1) : insertBefore ? 0 : remaining.length
-      const panes = [...remaining]
-      panes.splice(insertAt, 0, pane)
-      const layout: SplitLayout = zone === 'left' || zone === 'right' ? 'columns' : 'rows'
+      const withoutSource = removePaneLayout(target.layout, sourcePaneId)
+      if (!withoutSource) {
+        set({ draggingPane: null })
+        return
+      }
+      const layout = targetPaneId
+        ? insertPaneLayout(withoutSource, targetPaneId, sourcePaneId, zone)
+        : splitRootLayout(withoutSource, paneLayout(sourcePaneId), zone)
       set((current) => ({
         tabs: current.tabs.map((tab) =>
-          tab.id === targetTabId ? { ...tab, panes, activePaneId: pane.id, layout } : tab
+          tab.id === targetTabId ? { ...tab, layout, activePaneId: sourcePaneId } : tab
         ),
         draggingPane: null
       }))
       return
     }
 
-    if (target.panes.length >= 4) {
-      get().addToast({ kind: 'info', title: 'Limite de painéis', message: 'Cada aba comporta até 4 terminais.' })
-      set({ draggingPane: null })
-      return
-    }
-
     markConnectionTransfer(pane.connectionId)
 
     const sourcePanes = source.panes.filter((item) => item.id !== sourcePaneId)
+    const sourceLayout = removePaneLayout(source.layout, sourcePaneId)
+    if (!sourceLayout) {
+      set({ draggingPane: null })
+      return
+    }
     let tabs = state.tabs
     if (sourcePanes.length === 0) {
       tabs = tabs.filter((tab) => tab.id !== sourceTabId)
     } else {
-      const index = source.panes.findIndex((item) => item.id === sourcePaneId)
-      const activePaneId = sourcePanes[Math.min(index, sourcePanes.length - 1)]?.id ?? sourcePanes[0].id
+      const order = collectPaneIds(source.layout)
+      const index = order.indexOf(sourcePaneId)
+      const remaining = collectPaneIds(sourceLayout)
+      const activePaneId =
+        remaining[Math.min(Math.max(index, 0), remaining.length - 1)] ?? remaining[0]
       tabs = tabs.map((tab) =>
         tab.id === sourceTabId
-          ? { ...tab, panes: sourcePanes, activePaneId: tab.activePaneId === sourcePaneId ? activePaneId : tab.activePaneId }
+          ? {
+              ...tab,
+              panes: sourcePanes,
+              layout: sourceLayout,
+              activePaneId: tab.activePaneId === sourcePaneId ? activePaneId : tab.activePaneId
+            }
           : tab
       )
     }
@@ -560,20 +579,15 @@ export const useStore = create<UIState>()((set, get) => ({
       return
     }
 
-    const insertBefore = zone === 'left' || zone === 'top'
-    const targetPanes = [...targetTab.panes]
-    if (zone === 'center') {
-      targetPanes.push(pane)
-    } else {
-      const targetIndex = targetPaneId
-        ? targetPanes.findIndex((item) => item.id === targetPaneId)
-        : -1
-      const insertAt =
-        targetIndex >= 0 ? (insertBefore ? targetIndex : targetIndex + 1) : insertBefore ? 0 : targetPanes.length
-      targetPanes.splice(insertAt, 0, pane)
-    }
-    const layout: SplitLayout =
-      zone === 'center' ? targetTab.layout : zone === 'left' || zone === 'right' ? 'columns' : 'rows'
+    const layout =
+      zone === 'center'
+        ? targetPaneId
+          ? insertPaneLayout(targetTab.layout, targetPaneId, pane.id, 'right')
+          : splitRootLayout(targetTab.layout, paneLayout(pane.id), 'right')
+        : targetPaneId
+          ? insertPaneLayout(targetTab.layout, targetPaneId, pane.id, zone)
+          : splitRootLayout(targetTab.layout, paneLayout(pane.id), zone)
+    const targetPanes = [...targetTab.panes, pane]
 
     tabs = tabs.map((tab) =>
       tab.id === targetTabId ? { ...tab, panes: targetPanes, activePaneId: pane.id, layout } : tab
@@ -591,13 +605,25 @@ export const useStore = create<UIState>()((set, get) => ({
     }
 
     markConnectionTransfer(pane.connectionId)
-    const index = tab.panes.findIndex((item) => item.id === paneId)
+    const order = collectPaneIds(tab.layout)
+    const index = order.indexOf(paneId)
+    const layout = removePaneLayout(tab.layout, paneId)
+    if (!layout) {
+      set({ draggingPane: null })
+      return
+    }
     const panes = tab.panes.filter((item) => item.id !== paneId)
-    const activePaneId = panes[Math.min(index, panes.length - 1)]?.id ?? panes[0].id
+    const remaining = collectPaneIds(layout)
+    const activePaneId = remaining[Math.min(Math.max(index, 0), remaining.length - 1)] ?? remaining[0]
     const newTab = makeTab(pane, pane.protocol, pane.title)
     const tabs = state.tabs.map((item) =>
       item.id === tabId
-        ? { ...item, panes, activePaneId: item.activePaneId === paneId ? activePaneId : item.activePaneId }
+        ? {
+            ...item,
+            panes,
+            layout,
+            activePaneId: item.activePaneId === paneId ? activePaneId : item.activePaneId
+          }
         : item
     )
     const sourceIndex = tabs.findIndex((item) => item.id === tabId)

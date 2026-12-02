@@ -21,6 +21,9 @@ export const HOST_COLORS = [
 export const THEMES: Array<{ id: ThemeName; label: string; description: string; preview: string[] }> = [
   { id: 'dark', label: 'Escuro', description: 'Padrão do Avelog', preview: ['#0b0e14', '#151b25', '#8b7cff'] },
   { id: 'midnight', label: 'Meia-noite', description: 'Preto profundo', preview: ['#05070c', '#10141c', '#4f8cff'] },
+  { id: 'graphite', label: 'Grafite', description: 'Cinza escuro neutro', preview: ['#060606', '#121212', '#9aa0a6'] },
+  { id: 'ocean', label: 'Oceano', description: 'Azul profundo', preview: ['#061018', '#0d2030', '#4f8cff'] },
+  { id: 'forest', label: 'Floresta', description: 'Verde profundo', preview: ['#071009', '#0f2114', '#3ddc97'] },
   { id: 'light', label: 'Claro', description: 'Para ambientes claros', preview: ['#eef1f7', '#ffffff', '#6d5cff'] }
 ]
 
@@ -136,10 +139,24 @@ export function terminalBaseTheme(theme: ThemeName, accentName: string = DEFAULT
     }
   }
 
-  const background = theme === 'midnight' ? '#030509' : '#080b10'
+  const backgrounds: Record<Exclude<ThemeName, 'light'>, string> = {
+    dark: '#080b10',
+    midnight: '#030509',
+    graphite: '#020202',
+    ocean: '#030b12',
+    forest: '#030a05'
+  }
+  const foregrounds: Record<Exclude<ThemeName, 'light'>, string> = {
+    dark: '#d7dce6',
+    midnight: '#d7dce6',
+    graphite: '#dedede',
+    ocean: '#d6e4ef',
+    forest: '#d8e6dc'
+  }
+  const background = backgrounds[theme]
   return {
     background,
-    foreground: '#d7dce6',
+    foreground: foregrounds[theme],
     cursor: accent,
     cursorAccent: background,
     selectionBackground: hexToRgba(accent, 0.32),
@@ -200,13 +217,15 @@ export function applyAppearance(settings: Settings): void {
   if (settings.terminalBackground) root.style.setProperty('--terminal-bg', settings.terminalBackground)
   else root.style.removeProperty('--terminal-bg')
 
-  const overlay =
-    settings.theme === 'light'
-      ? { color: '#eef1f7', symbolColor: '#3b4252' }
-      : settings.theme === 'midnight'
-        ? { color: '#05070c', symbolColor: '#b8c0cf' }
-        : { color: '#0b0e14', symbolColor: '#c3c9d4' }
-  api.ui.setTitleBar(overlay)
+  const overlays: Record<ThemeName, { color: string; symbolColor: string }> = {
+    dark: { color: '#0b0e14', symbolColor: '#c3c9d4' },
+    midnight: { color: '#05070c', symbolColor: '#b8c0cf' },
+    graphite: { color: '#060606', symbolColor: '#cfcfcf' },
+    ocean: { color: '#061018', symbolColor: '#bcd1e0' },
+    forest: { color: '#071009', symbolColor: '#bfd4c5' },
+    light: { color: '#eef1f7', symbolColor: '#3b4252' }
+  }
+  api.ui.setTitleBar(overlays[settings.theme] ?? overlays.dark)
 }
 
 export function formatBytes(bytes: number): string {

@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { Braces, Columns2, Plus, X } from 'lucide-react'
+import { Braces, Columns2, Plus, Rows2, X } from 'lucide-react'
 import { useStore } from '@renderer/store/useStore'
 import { cn, protocolLabel } from '@renderer/lib/utils'
 
@@ -218,11 +218,20 @@ export function TabBar(): React.JSX.Element {
         <button
           type="button"
           className="icon-btn"
-          title="Dividir terminal (até 4 painéis)"
-          onClick={splitActive}
+          title="Dividir à direita"
+          onClick={() => splitActive('right')}
           disabled={!activeTabId}
         >
           <Columns2 size={16} />
+        </button>
+        <button
+          type="button"
+          className="icon-btn"
+          title="Dividir abaixo"
+          onClick={() => splitActive('bottom')}
+          disabled={!activeTabId}
+        >
+          <Rows2 size={16} />
         </button>
       </div>
     </div>

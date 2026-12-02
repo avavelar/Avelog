@@ -84,7 +84,7 @@ export function EmptyState(): React.JSX.Element {
             <Command size={18} />
             <div>
               <strong>Abas e painéis</strong>
-              <span>Até quatro terminais por aba, com snippets prontos.</span>
+              <span>Divida a tela em quantos painéis precisar, sem limite.</span>
             </div>
           </div>
           <div className="feature-card">

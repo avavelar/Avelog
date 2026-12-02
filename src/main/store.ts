@@ -4,7 +4,7 @@ import fs from 'node:fs'
 import os from 'node:os'
 import path from 'node:path'
 import type { ParsedKey } from 'ssh2'
-import { ACCENT_COLORS, DEFAULT_ACCENT } from '@shared/types'
+import { ACCENT_COLORS, DEFAULT_ACCENT, THEME_NAMES } from '@shared/types'
 import type {
   AuthMethod,
   Group,
@@ -135,7 +135,7 @@ function cleanAccent(value: unknown): string | undefined {
 function normalizeSettings(raw: Partial<Settings> | undefined): Settings {
   const next: Settings = { ...DEFAULT_SETTINGS, ...(raw ?? {}) }
 
-  if (!['dark', 'midnight', 'light'].includes(next.theme)) next.theme = DEFAULT_SETTINGS.theme
+  if (!THEME_NAMES.includes(next.theme)) next.theme = DEFAULT_SETTINGS.theme
   next.accent = cleanAccent(next.accent) ?? DEFAULT_SETTINGS.accent
 
   if (typeof next.fontFamily !== 'string' || !next.fontFamily.trim()) {
@@ -354,7 +354,7 @@ export class Store {
 
   saveSettings(input: SettingsInput): PublicState {
     const next: Settings = { ...this.data.settings }
-    if (input.theme && ['dark', 'midnight', 'light'].includes(input.theme)) next.theme = input.theme
+    if (input.theme && THEME_NAMES.includes(input.theme)) next.theme = input.theme
     const accent = cleanAccent(input.accent)
     if (accent) next.accent = accent
     if (typeof input.fontFamily === 'string' && input.fontFamily.trim()) {
