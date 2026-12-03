@@ -1,10 +1,11 @@
 import { useEffect, useState } from 'react'
 import { FolderOpen, Monitor, Palette, RotateCcw, Settings as SettingsIcon, Terminal, Trash2 } from 'lucide-react'
-import type { CursorStyle, Settings, ThemeName } from '@shared/types'
+import type { CursorStyle, Settings, TerminalColorKey } from '@shared/types'
 import { DEFAULT_ACCENT } from '@shared/types'
 import { api } from '@renderer/lib/api'
 import { useStore } from '@renderer/store/useStore'
 import {
+  ACCENTS,
   accentColor,
   applyAppearance,
   cn,
@@ -14,8 +15,6 @@ import {
   THEMES
 } from '@renderer/lib/utils'
 import { Modal } from './Modal'
-
-type TerminalColorKey = 'terminalBackground' | 'terminalForeground' | 'terminalSelection' | 'terminalSelectionText'
 
 export function SettingsModal(): React.JSX.Element | null {
   const open = useStore((state) => state.settingsOpen)
@@ -48,6 +47,7 @@ export function SettingsModal(): React.JSX.Element | null {
     setDraft((current) => (current ? { ...current, [key]: value } : current))
 
   const terminalBase = terminalBaseTheme(draft.theme, draft.accent)
+  const accent = accentColor(draft.accent)
   const colorRows: Array<{ key: TerminalColorKey; title: string; hint: string; fallback: string }> = [
     {
       key: 'terminalBackground',
@@ -116,7 +116,10 @@ export function SettingsModal(): React.JSX.Element | null {
             <Palette size={16} />
             <div>
               <h3>Aparência</h3>
-              <p>Tema e cor de destaque da interface.</p>
+              <p>
+                {THEMES.length} temas e {ACCENTS.length} cores de destaque — {THEMES.length * ACCENTS.length}{' '}
+                combinações.
+              </p>
             </div>
           </div>
 
@@ -126,12 +129,12 @@ export function SettingsModal(): React.JSX.Element | null {
                 key={theme.id}
                 type="button"
                 className={cn('theme-card', draft.theme === theme.id && 'active')}
-                onClick={() => patch({ theme: theme.id as ThemeName })}
+                onClick={() => patch({ theme: theme.id })}
               >
                 <span className="theme-preview" style={{ background: theme.preview[0] }}>
                   <span className="theme-preview-sidebar" style={{ background: theme.preview[1] }} />
-                  <span className="theme-preview-accent" style={{ background: theme.preview[2] }} />
-                  <span className="theme-preview-line" style={{ background: theme.preview[2] }} />
+                  <span className="theme-preview-accent" style={{ background: accent }} />
+                  <span className="theme-preview-line" style={{ background: accent }} />
                   <span className="theme-preview-line short" />
                 </span>
                 <span className="theme-label">{theme.label}</span>
@@ -140,28 +143,59 @@ export function SettingsModal(): React.JSX.Element | null {
             ))}
           </div>
 
-          <div className="settings-row">
-            <div className="settings-row-label">
-              <strong>Cor de destaque</strong>
-              <span>Botões, seleção e detalhes da interface. Escolha qualquer cor.</span>
+          <div className="accent-picker">
+            <div className="accent-picker-head">
+              <div className="settings-row-label">
+                <strong>Cor de destaque</strong>
+                <span>Botões, seleção e detalhes. Escolha uma predefinição ou use a cor personalizada.</span>
+              </div>
+              <span className="accent-current">
+                <span className="accent-current-dot" style={{ background: accent }} />
+                {accent.toUpperCase()}
+              </span>
             </div>
-            <div className="settings-actions">
-              <input
-                type="color"
-                className="color-input"
-                value={accentColor(draft.accent)}
-                title="Escolher cor de destaque"
-                onChange={(event) => patch({ accent: event.target.value })}
-              />
-              <button
-                type="button"
-                className="icon-btn"
-                title="Restaurar a cor de destaque padrão"
-                disabled={accentColor(draft.accent) === DEFAULT_ACCENT}
-                onClick={() => patch({ accent: DEFAULT_ACCENT })}
-              >
-                <RotateCcw size={14} />
-              </button>
+
+            <div className="accent-grid" role="group" aria-label="Cores de destaque predefinidas">
+              {ACCENTS.map((item) => {
+                const selected = accent === item.color
+                return (
+                  <button
+                    key={item.id}
+                    type="button"
+                    className={cn('accent-swatch', selected && 'active')}
+                    style={{ background: item.color }}
+                    title={item.label}
+                    aria-label={`Cor ${item.label}`}
+                    aria-pressed={selected}
+                    onClick={() => patch({ accent: item.id })}
+                  />
+                )
+              })}
+            </div>
+
+            <div className="accent-custom-row">
+              <div className="settings-row-label">
+                <strong>Cor personalizada</strong>
+                <span>Use o seletor para escolher qualquer cor.</span>
+              </div>
+              <div className="settings-actions">
+                <input
+                  type="color"
+                  className="color-input"
+                  value={accent}
+                  title="Escolher cor de destaque"
+                  onChange={(event) => patch({ accent: event.target.value })}
+                />
+                <button
+                  type="button"
+                  className="icon-btn"
+                  title="Restaurar a cor de destaque padrão"
+                  disabled={accent === DEFAULT_ACCENT}
+                  onClick={() => patch({ accent: DEFAULT_ACCENT })}
+                >
+                  <RotateCcw size={14} />
+                </button>
+              </div>
             </div>
           </div>
         </section>

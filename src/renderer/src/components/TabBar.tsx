@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { Braces, Columns2, Plus, Rows2, X } from 'lucide-react'
+import { Plus, X } from 'lucide-react'
 import { useStore } from '@renderer/store/useStore'
 import { cn, protocolLabel } from '@renderer/lib/utils'
 
@@ -8,10 +8,7 @@ export function TabBar(): React.JSX.Element {
   const activeTabId = useStore((state) => state.activeTabId)
   const setActiveTab = useStore((state) => state.setActiveTab)
   const closeTab = useStore((state) => state.closeTab)
-  const splitActive = useStore((state) => state.splitActive)
   const setHostPickerOpen = useStore((state) => state.setHostPickerOpen)
-  const setSidebarMode = useStore((state) => state.setSidebarMode)
-  const sidebarMode = useStore((state) => state.sidebarMode)
   const draggingTabId = useStore((state) => state.draggingTabId)
   const setDraggingTabId = useStore((state) => state.setDraggingTabId)
   const draggingPane = useStore((state) => state.draggingPane)
@@ -204,35 +201,6 @@ export function TabBar(): React.JSX.Element {
           <Plus size={16} />
         </button>
         {draggingPane ? <span className="pane-drop-hint">Solte aqui para uma nova aba</span> : null}
-      </div>
-
-      <div className="tabbar-actions">
-        <button
-          type="button"
-          className={cn('icon-btn', sidebarMode === 'snippets' && 'active')}
-          title="Snippets"
-          onClick={() => setSidebarMode(sidebarMode === 'snippets' ? 'hosts' : 'snippets')}
-        >
-          <Braces size={16} />
-        </button>
-        <button
-          type="button"
-          className="icon-btn"
-          title="Dividir à direita"
-          onClick={() => splitActive('right')}
-          disabled={!activeTabId}
-        >
-          <Columns2 size={16} />
-        </button>
-        <button
-          type="button"
-          className="icon-btn"
-          title="Dividir abaixo"
-          onClick={() => splitActive('bottom')}
-          disabled={!activeTabId}
-        >
-          <Rows2 size={16} />
-        </button>
       </div>
     </div>
   )

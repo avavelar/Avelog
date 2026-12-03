@@ -21,7 +21,7 @@ export function EmptyState(): React.JSX.Element {
         <div className="empty-logo">
           <Logo size={72} />
         </div>
-        <h1>Seu terminal, do seu jeito.</h1>
+        <h1>Avelog</h1>
         <p className="empty-subtitle">
           SSH e Telnet em um só lugar, com cofre local criptografado, abas, painéis divididos e gravação de sessão em
           arquivo <code>.txt</code>.

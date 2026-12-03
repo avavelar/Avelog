@@ -38,6 +38,10 @@ interface StoredHost {
   createdAt: number
   updatedAt: number
   passwordEnc?: string
+  terminalBackground?: string | null
+  terminalForeground?: string | null
+  terminalSelection?: string | null
+  terminalSelectionText?: string | null
 }
 
 interface StoredKey {
@@ -135,6 +139,7 @@ function cleanAccent(value: unknown): string | undefined {
 function normalizeSettings(raw: Partial<Settings> | undefined): Settings {
   const next: Settings = { ...DEFAULT_SETTINGS, ...(raw ?? {}) }
 
+  if ((next.theme as string) === 'arctic') next.theme = 'graphite-light'
   if (!THEME_NAMES.includes(next.theme)) next.theme = DEFAULT_SETTINGS.theme
   next.accent = cleanAccent(next.accent) ?? DEFAULT_SETTINGS.accent
 
@@ -319,7 +324,14 @@ export class Store {
 
   private publicHost(host: StoredHost): Host {
     const { passwordEnc: _passwordEnc, ...rest } = host
-    return { ...rest, hasPassword: Boolean(_passwordEnc) }
+    return {
+      ...rest,
+      terminalBackground: host.terminalBackground ?? null,
+      terminalForeground: host.terminalForeground ?? null,
+      terminalSelection: host.terminalSelection ?? null,
+      terminalSelectionText: host.terminalSelectionText ?? null,
+      hasPassword: Boolean(_passwordEnc)
+    }
   }
 
   private publicKey(key: StoredKey): SshKeyInfo {
@@ -417,6 +429,12 @@ export class Store {
       passwordEnc = encrypt(input.password)
     }
 
+    const resolveColor = (value: string | null | undefined, current: string | null | undefined): string | null => {
+      if (value === null) return null
+      const cleaned = cleanColor(value)
+      return cleaned !== undefined ? cleaned : current ?? null
+    }
+
     const now = Date.now()
     const host: StoredHost = {
       id: existing?.id ?? crypto.randomUUID(),
@@ -437,7 +455,11 @@ export class Store {
       lastConnectedAt: existing?.lastConnectedAt ?? null,
       createdAt: existing?.createdAt ?? now,
       updatedAt: now,
-      passwordEnc
+      passwordEnc,
+      terminalBackground: resolveColor(input.terminalBackground, existing?.terminalBackground),
+      terminalForeground: resolveColor(input.terminalForeground, existing?.terminalForeground),
+      terminalSelection: resolveColor(input.terminalSelection, existing?.terminalSelection),
+      terminalSelectionText: resolveColor(input.terminalSelectionText, existing?.terminalSelectionText)
     }
 
     if (host.protocol === 'ssh' && !host.username) {

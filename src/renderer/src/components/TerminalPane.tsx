@@ -32,9 +32,9 @@ import {
   cn,
   fontStack,
   formatDuration,
+  hostTerminalTheme,
   protocolLabel,
-  statusLabel,
-  terminalTheme
+  statusLabel
 } from '@renderer/lib/utils'
 
 interface TerminalPaneProps {
@@ -113,7 +113,7 @@ function TerminalPaneView({ tab, pane, active, dropTarget }: TerminalPaneProps):
       cursorStyle: initialSettings.cursorStyle,
       cursorBlink: true,
       scrollback: initialSettings.scrollback,
-      theme: terminalTheme(initialSettings),
+      theme: hostTerminalTheme(initialSettings, host),
       allowProposedApi: true,
       macOptionIsMeta: true,
       rightClickSelectsWord: false,
@@ -321,7 +321,7 @@ function TerminalPaneView({ tab, pane, active, dropTarget }: TerminalPaneProps):
     term.options.fontSize = settings.fontSize
     term.options.cursorStyle = settings.cursorStyle
     term.options.scrollback = settings.scrollback
-    term.options.theme = terminalTheme(settings)
+    term.options.theme = hostTerminalTheme(settings, host)
     window.requestAnimationFrame(() => {
       try {
         fitRef.current?.fit()
@@ -329,7 +329,7 @@ function TerminalPaneView({ tab, pane, active, dropTarget }: TerminalPaneProps):
         // ignora
       }
     })
-  }, [settings])
+  }, [settings, host])
 
   useEffect(() => {
     if (!active || pane.status !== 'connected') return
@@ -426,6 +426,7 @@ function TerminalPaneView({ tab, pane, active, dropTarget }: TerminalPaneProps):
     <section
       className={cn('pane', active && 'active', dropTarget && 'drop-target')}
       data-pane-id={pane.id}
+      style={host?.terminalBackground ? { background: host.terminalBackground } : undefined}
       onMouseDown={() => {
         if (!active) useStore.getState().setActivePane(tab.id, pane.id)
       }}

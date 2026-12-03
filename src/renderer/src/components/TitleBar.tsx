@@ -21,6 +21,7 @@ export function TitleBar(): React.JSX.Element {
 
       <div className="titlebar-brand" title="Avelog">
         <Logo size={22} />
+        <span className="titlebar-brand-name">Avelog</span>
       </div>
 
       <TabBar />

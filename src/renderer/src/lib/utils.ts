@@ -1,6 +1,6 @@
 import type { ITheme } from '@xterm/xterm'
 import type { AccentName, ConnectionStatus, Host, HostInput, Settings, ThemeName } from '@shared/types'
-import { ACCENT_COLORS, DEFAULT_ACCENT } from '@shared/types'
+import { ACCENT_COLORS, ACCENT_NAMES, DEFAULT_ACCENT } from '@shared/types'
 import { api } from './api'
 
 export function cn(...values: Array<string | false | null | undefined>): string {
@@ -18,14 +18,55 @@ export const HOST_COLORS = [
   '#8d97ab'
 ]
 
+const ACCENT_LABELS: Record<AccentName, string> = {
+  violet: 'Violeta',
+  blue: 'Azul',
+  sky: 'Céu',
+  cyan: 'Ciano',
+  teal: 'Turquesa',
+  green: 'Verde',
+  lime: 'Lima',
+  yellow: 'Amarelo',
+  orange: 'Laranja',
+  red: 'Vermelho',
+  rose: 'Rosa',
+  pink: 'Pink',
+  indigo: 'Índigo',
+  navy: 'Marinho',
+  emerald: 'Esmeralda',
+  forest: 'Floresta',
+  olive: 'Oliva',
+  bronze: 'Bronze',
+  maroon: 'Vinho',
+  burgundy: 'Bordô',
+  plum: 'Ameixa',
+  slate: 'Ardósia'
+}
+
+export const ACCENTS: Array<{ id: AccentName; label: string; color: string }> = ACCENT_NAMES.map((id) => ({
+  id,
+  label: ACCENT_LABELS[id],
+  color: ACCENT_COLORS[id]
+}))
+
 export const THEMES: Array<{ id: ThemeName; label: string; description: string; preview: string[] }> = [
   { id: 'dark', label: 'Escuro', description: 'Padrão do Avelog', preview: ['#0b0e14', '#151b25', '#8b7cff'] },
   { id: 'midnight', label: 'Meia-noite', description: 'Preto profundo', preview: ['#05070c', '#10141c', '#4f8cff'] },
   { id: 'graphite', label: 'Grafite', description: 'Cinza escuro neutro', preview: ['#060606', '#121212', '#9aa0a6'] },
+  { id: 'graphite-light', label: 'Grafite claro', description: 'Cinza grafite mais claro', preview: ['#111111', '#1d1d1d', '#a3a3a3'] },
   { id: 'ocean', label: 'Oceano', description: 'Azul profundo', preview: ['#061018', '#0d2030', '#4f8cff'] },
   { id: 'forest', label: 'Floresta', description: 'Verde profundo', preview: ['#071009', '#0f2114', '#3ddc97'] },
-  { id: 'light', label: 'Claro', description: 'Para ambientes claros', preview: ['#eef1f7', '#ffffff', '#6d5cff'] }
+  { id: 'nebula', label: 'Nebulosa', description: 'Roxo cósmico', preview: ['#0b0815', '#181127', '#c792ea'] },
+  { id: 'sunset', label: 'Pôr do sol', description: 'Âmbar e terracota', preview: ['#140b09', '#241610', '#ffa94d'] },
+  { id: 'rose', label: 'Rosé', description: 'Vinho e magenta', preview: ['#12080d', '#21101a', '#ff6b8a'] },
+  { id: 'coffee', label: 'Café', description: 'Marrom aconchegante', preview: ['#100d0a', '#1f1914', '#d6a36c'] },
+  { id: 'light', label: 'Claro', description: 'Para ambientes claros', preview: ['#eef1f7', '#ffffff', '#6d5cff'] },
+  { id: 'paper', label: 'Papel', description: 'Claro e aconchegante', preview: ['#f4f0e8', '#fffdf9', '#b07a3a'] }
 ]
+
+export function isLightTheme(theme: ThemeName): boolean {
+  return theme === 'light' || theme === 'paper'
+}
 
 export const FONTS: Array<{ id: string; label: string; stack: string }> = [
   { id: 'Cascadia Mono', label: 'Cascadia Mono', stack: '"Cascadia Mono", "Cascadia Code", Consolas, monospace' },
@@ -109,16 +150,32 @@ function blendHex(foreground: string, background: string, alpha: number): string
   )}`
 }
 
+const TERMINAL_COLORS: Record<ThemeName, { background: string; foreground: string }> = {
+  dark: { background: '#080b10', foreground: '#d7dce6' },
+  midnight: { background: '#030509', foreground: '#d7dce6' },
+  graphite: { background: '#020202', foreground: '#dedede' },
+  'graphite-light': { background: '#0c0c0c', foreground: '#d9d9d9' },
+  ocean: { background: '#030b12', foreground: '#d6e4ef' },
+  forest: { background: '#030a05', foreground: '#d8e6dc' },
+  nebula: { background: '#07050f', foreground: '#ded6ee' },
+  sunset: { background: '#0d0604', foreground: '#f0d9cc' },
+  rose: { background: '#0b0408', foreground: '#f1d7e2' },
+  coffee: { background: '#0a0705', foreground: '#eadccb' },
+  light: { background: '#fbfcfe', foreground: '#24292f' },
+  paper: { background: '#fdfaf4', foreground: '#332b1f' }
+}
+
 /** Cores padrão do terminal para o tema, antes das personalizações. */
 export function terminalBaseTheme(theme: ThemeName, accentName: string = DEFAULT_ACCENT): ITheme {
   const accent = accentColor(accentName)
+  const { background, foreground } = TERMINAL_COLORS[theme] ?? TERMINAL_COLORS.dark
 
-  if (theme === 'light') {
+  if (isLightTheme(theme)) {
     return {
-      background: '#fbfcfe',
-      foreground: '#24292f',
+      background,
+      foreground,
       cursor: accent,
-      cursorAccent: '#fbfcfe',
+      cursorAccent: background,
       selectionBackground: hexToRgba(accent, 0.24),
       black: '#24292f',
       red: '#cf222e',
@@ -139,24 +196,9 @@ export function terminalBaseTheme(theme: ThemeName, accentName: string = DEFAULT
     }
   }
 
-  const backgrounds: Record<Exclude<ThemeName, 'light'>, string> = {
-    dark: '#080b10',
-    midnight: '#030509',
-    graphite: '#020202',
-    ocean: '#030b12',
-    forest: '#030a05'
-  }
-  const foregrounds: Record<Exclude<ThemeName, 'light'>, string> = {
-    dark: '#d7dce6',
-    midnight: '#d7dce6',
-    graphite: '#dedede',
-    ocean: '#d6e4ef',
-    forest: '#d8e6dc'
-  }
-  const background = backgrounds[theme]
   return {
     background,
-    foreground: foregrounds[theme],
+    foreground,
     cursor: accent,
     cursorAccent: background,
     selectionBackground: hexToRgba(accent, 0.32),
@@ -182,7 +224,7 @@ export function terminalBaseTheme(theme: ThemeName, accentName: string = DEFAULT
 /** Cor opaca que representa a seleção translúcida padrão do tema. */
 export function selectionFallbackColor(theme: ThemeName, accent: string): string {
   const base = terminalBaseTheme(theme, accent)
-  return blendHex(accentColor(accent), base.background ?? '#080b10', theme === 'light' ? 0.24 : 0.32)
+  return blendHex(accentColor(accent), base.background ?? '#080b10', isLightTheme(theme) ? 0.24 : 0.32)
 }
 
 export function terminalTheme(settings: Settings): ITheme {
@@ -198,6 +240,18 @@ export function terminalTheme(settings: Settings): ITheme {
   }
 }
 
+/** Aplica as cores próprias do host, usando as globais quando não houver override. */
+export function hostTerminalTheme(settings: Settings, host?: Host | null): ITheme {
+  if (!host) return terminalTheme(settings)
+  return terminalTheme({
+    ...settings,
+    terminalBackground: host.terminalBackground ?? settings.terminalBackground,
+    terminalForeground: host.terminalForeground ?? settings.terminalForeground,
+    terminalSelection: host.terminalSelection ?? settings.terminalSelection,
+    terminalSelectionText: host.terminalSelectionText ?? settings.terminalSelectionText
+  })
+}
+
 export function applyAppearance(settings: Settings): void {
   const root = document.documentElement
   const accent = accentColor(settings.accent)
@@ -208,7 +262,7 @@ export function applyAppearance(settings: Settings): void {
   root.style.setProperty('--accent-contrast', contrastColor(accent))
   root.style.setProperty(
     '--accent-text',
-    settings.theme === 'light'
+    isLightTheme(settings.theme)
       ? `color-mix(in srgb, ${accent} 45%, #0b1220)`
       : relativeLuminance(accent) < 0.2
         ? `color-mix(in srgb, ${accent} 68%, white)`
@@ -221,9 +275,15 @@ export function applyAppearance(settings: Settings): void {
     dark: { color: '#0b0e14', symbolColor: '#c3c9d4' },
     midnight: { color: '#05070c', symbolColor: '#b8c0cf' },
     graphite: { color: '#060606', symbolColor: '#cfcfcf' },
+    'graphite-light': { color: '#111111', symbolColor: '#d3d3d3' },
     ocean: { color: '#061018', symbolColor: '#bcd1e0' },
     forest: { color: '#071009', symbolColor: '#bfd4c5' },
-    light: { color: '#eef1f7', symbolColor: '#3b4252' }
+    nebula: { color: '#0b0815', symbolColor: '#c9bce0' },
+    sunset: { color: '#140b09', symbolColor: '#d9bfae' },
+    rose: { color: '#12080d', symbolColor: '#d7bcc9' },
+    coffee: { color: '#100d0a', symbolColor: '#d2c3b2' },
+    light: { color: '#eef1f7', symbolColor: '#3b4252' },
+    paper: { color: '#f4f0e8', symbolColor: '#473d2d' }
   }
   api.ui.setTitleBar(overlays[settings.theme] ?? overlays.dark)
 }
@@ -296,6 +356,10 @@ export function hostToInput(host: Host): HostInput {
     groupId: host.groupId,
     color: host.color,
     tags: host.tags,
-    favorite: host.favorite
+    favorite: host.favorite,
+    terminalBackground: host.terminalBackground,
+    terminalForeground: host.terminalForeground,
+    terminalSelection: host.terminalSelection,
+    terminalSelectionText: host.terminalSelectionText
   }
 }

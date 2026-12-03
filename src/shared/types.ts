@@ -1,6 +1,19 @@
 export type Protocol = 'ssh' | 'telnet'
 export type ConnectionStatus = 'connecting' | 'connected' | 'disconnected' | 'error'
-export const THEME_NAMES = ['dark', 'midnight', 'graphite', 'ocean', 'forest', 'light'] as const
+export const THEME_NAMES = [
+  'dark',
+  'midnight',
+  'graphite',
+  'graphite-light',
+  'ocean',
+  'forest',
+  'nebula',
+  'sunset',
+  'rose',
+  'coffee',
+  'light',
+  'paper'
+] as const
 export type ThemeName = (typeof THEME_NAMES)[number]
 export const ACCENT_NAMES = [
   'violet',
@@ -56,6 +69,15 @@ export type CursorStyle = 'block' | 'bar' | 'underline'
 export type AuthMethod = 'auto' | 'password' | 'key' | 'agent'
 export type TerminalAction = 'copy' | 'paste' | 'selectAll' | 'clear'
 
+export const TERMINAL_COLOR_KEYS = [
+  'terminalBackground',
+  'terminalForeground',
+  'terminalSelection',
+  'terminalSelectionText'
+] as const
+export type TerminalColorKey = (typeof TERMINAL_COLOR_KEYS)[number]
+export type TerminalColors = Record<TerminalColorKey, string | null>
+
 export interface Group {
   id: string
   name: string
@@ -63,7 +85,7 @@ export interface Group {
   createdAt: number
 }
 
-export interface Host {
+export interface Host extends TerminalColors {
   id: string
   label: string
   address: string
@@ -128,7 +150,7 @@ export interface AppInfo {
   logsDir: string
 }
 
-export interface HostInput {
+export interface HostInput extends Partial<TerminalColors> {
   id?: string
   label: string
   address: string

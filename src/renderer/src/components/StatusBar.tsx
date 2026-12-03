@@ -39,11 +39,9 @@ export function StatusBar(): React.JSX.Element {
       </div>
 
       <div className="statusbar-right">
-        <span>UTF-8</span>
+        <span>by Avelar</span>
         <span className="statusbar-separator">•</span>
-        <span title={appInfo?.dataDir}>{appInfo?.portable ? 'Portátil' : 'Local'}</span>
-        <span className="statusbar-separator">•</span>
-        <span>v{appInfo?.version ?? '1.1.0'}</span>
+        <span>v{appInfo?.version ?? '1.2.1'}</span>
         <Circle size={5} className="statusbar-dot" fill="currentColor" />
       </div>
     </footer>

@@ -6,9 +6,9 @@ Terminal SSH e Telnet portátil para Windows 11, com interface em português.
 
 O app não precisa de instalação. Escolha um dos arquivos em `release`:
 
-- `Avelog-1.1.0-portatil.exe` — executável único, ideal para levar em pendrive.
+- `Avelog-1.2.1-portatil.exe` — executável único, ideal para levar em pendrive.
   É maior porque o conteúdo fica sem compressão para abrir mais rápido.
-- `Avelog-1.1.0-portatil.zip` — menor; basta extrair a pasta e executar
+- `Avelog-1.2.1-portatil.zip` — menor; basta extrair a pasta e executar
   `Avelog.exe`. Depois da primeira extração, abre rapidamente.
 
 Na primeira execução, o Avelog cria a pasta `AvelogData` ao lado do executável
@@ -54,9 +54,11 @@ o app, copie o executável e a pasta `AvelogData` juntos.
 - Senhas e chaves privadas criptografadas com DPAPI (`safeStorage`).
 - Verificação de chave de host (TOFU) com fingerprint SHA-256.
 - Snippets reutilizáveis, executáveis no terminal ativo.
-- Temas escuro, meia-noite, grafite, oceano, floresta e claro, com cor de
-  destaque livre no seletor de cores e cores personalizáveis para fundo, texto,
-  seleção e texto selecionado do terminal.
+- 12 temas (escuro, meia-noite, grafite, grafite claro, oceano, floresta,
+  nebulosa, pôr do sol, rosé, café, claro e papel) e 22 cores de destaque
+  predefinidas, com seletor de cor personalizada. São 264 combinações, além de
+  cores personalizáveis para fundo, texto, seleção e texto selecionado do
+  terminal.
 - Gravação de sessão em `.txt`, com botão liga/desliga por painel.
   O arquivo registra a saída remota e um cabeçalho/rodapé com host, protocolo,
   início, duração e motivo do encerramento. Sequências ANSI são removidas para

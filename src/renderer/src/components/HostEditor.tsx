@@ -5,17 +5,33 @@ import {
   FolderPlus,
   KeyRound,
   Network,
+  Palette,
+  RotateCcw,
   Server,
   ShieldCheck,
   Sparkles,
   Terminal,
   Trash2
 } from 'lucide-react'
-import type { AuthMethod, HostInput, Protocol } from '@shared/types'
+import type { AuthMethod, HostInput, Protocol, TerminalColorKey } from '@shared/types'
+import { DEFAULT_ACCENT } from '@shared/types'
 import { api } from '@renderer/lib/api'
 import { useStore } from '@renderer/store/useStore'
-import { cn, errorMessage, HOST_COLORS } from '@renderer/lib/utils'
+import {
+  cn,
+  errorMessage,
+  HOST_COLORS,
+  selectionFallbackColor,
+  terminalBaseTheme
+} from '@renderer/lib/utils'
 import { Modal } from './Modal'
+
+const TERMINAL_COLOR_ROWS: Array<{ key: TerminalColorKey; title: string; hint: string }> = [
+  { key: 'terminalBackground', title: 'Fundo do terminal', hint: 'Fundo das sessões deste host.' },
+  { key: 'terminalForeground', title: 'Cor do texto', hint: 'Cor padrão da fonte neste host.' },
+  { key: 'terminalSelection', title: 'Fundo da seleção', hint: 'Destaque do texto selecionado.' },
+  { key: 'terminalSelectionText', title: 'Texto selecionado', hint: 'Cor da fonte dentro da seleção.' }
+]
 
 export function HostEditor(): React.JSX.Element | null {
   const hostModal = useStore((state) => state.hostModal)
@@ -46,10 +62,27 @@ export function HostEditor(): React.JSX.Element | null {
   const [color, setColor] = useState(host?.color ?? defaults?.color ?? '#8b7cff')
   const [favorite, setFavorite] = useState(host?.favorite ?? defaults?.favorite ?? false)
   const [tags, setTags] = useState((host?.tags ?? defaults?.tags ?? []).join(', '))
+  const [hostColors, setHostColors] = useState<Record<TerminalColorKey, string>>({
+    terminalBackground: host?.terminalBackground ?? '',
+    terminalForeground: host?.terminalForeground ?? '',
+    terminalSelection: host?.terminalSelection ?? '',
+    terminalSelectionText: host?.terminalSelectionText ?? ''
+  })
   const [saving, setSaving] = useState(false)
   const [error, setError] = useState('')
 
   if (!hostModal) return null
+
+  const globalSettings = data?.settings
+  const globalBase = terminalBaseTheme(globalSettings?.theme ?? 'dark', globalSettings?.accent)
+  const globalTerminalColors: Record<TerminalColorKey, string> = {
+    terminalBackground: globalSettings?.terminalBackground ?? globalBase.background ?? '#080b10',
+    terminalForeground: globalSettings?.terminalForeground ?? globalBase.foreground ?? '#d7dce6',
+    terminalSelection:
+      globalSettings?.terminalSelection ??
+      selectionFallbackColor(globalSettings?.theme ?? 'dark', globalSettings?.accent ?? DEFAULT_ACCENT),
+    terminalSelectionText: globalSettings?.terminalSelectionText ?? globalBase.foreground ?? '#d7dce6'
+  }
 
   const changeProtocol = (next: Protocol): void => {
     if (next === protocol) return
@@ -97,7 +130,11 @@ export function HostEditor(): React.JSX.Element | null {
         .split(',')
         .map((tag) => tag.trim())
         .filter(Boolean),
-      favorite
+      favorite,
+      terminalBackground: hostColors.terminalBackground || null,
+      terminalForeground: hostColors.terminalForeground || null,
+      terminalSelection: hostColors.terminalSelection || null,
+      terminalSelectionText: hostColors.terminalSelectionText || null
     }
 
     setSaving(true)
@@ -300,6 +337,49 @@ export function HostEditor(): React.JSX.Element | null {
             <span />
           </button>
         </label>
+
+        <div className="form-section">
+          <div className="form-section-title">
+            <Palette size={15} />
+            Cores do terminal
+          </div>
+          <span className="field-hint">
+            Defina cores próprias para este host. As cores sem personalização continuam vindo da configuração global.
+          </span>
+          {TERMINAL_COLOR_ROWS.map((row) => {
+            const custom = Boolean(hostColors[row.key])
+            return (
+              <div className="settings-row host-color-row" key={row.key}>
+                <div className="settings-row-label">
+                  <strong>{row.title}</strong>
+                  <span>
+                    {custom ? row.hint : `Usando a cor global (${globalTerminalColors[row.key]}).`}
+                  </span>
+                </div>
+                <div className="settings-actions">
+                  <input
+                    type="color"
+                    className="color-input"
+                    value={hostColors[row.key] || globalTerminalColors[row.key]}
+                    title={`Escolher ${row.title.toLowerCase()}`}
+                    onChange={(event) =>
+                      setHostColors((current) => ({ ...current, [row.key]: event.target.value }))
+                    }
+                  />
+                  <button
+                    type="button"
+                    className="icon-btn"
+                    title="Usar a cor global"
+                    disabled={!custom}
+                    onClick={() => setHostColors((current) => ({ ...current, [row.key]: '' }))}
+                  >
+                    <RotateCcw size={14} />
+                  </button>
+                </div>
+              </div>
+            )
+          })}
+        </div>
 
         {protocol === 'ssh' ? (
           <div className="form-section">

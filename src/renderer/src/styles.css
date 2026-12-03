@@ -29,6 +29,10 @@
   --warning: #ffb454;
   --warning-soft: rgba(255, 180, 84, 0.12);
   --terminal-bg: #080b10;
+  --tab-bg: color-mix(in srgb, var(--bg) 86%, #000 14%);
+  --tab-bg-hover: var(--panel-2);
+  --tab-bg-active: color-mix(in srgb, var(--panel-3) 92%, #fff 8%);
+  --tab-border-active: color-mix(in srgb, var(--accent) 52%, var(--border-strong));
   --shadow-lg: 0 24px 70px rgba(0, 0, 0, 0.55);
   --shadow-md: 0 10px 30px rgba(0, 0, 0, 0.35);
   --shadow-sm: 0 4px 14px rgba(0, 0, 0, 0.22);
@@ -69,6 +73,22 @@
   --terminal-bg: #020202;
 }
 
+[data-theme='graphite-light'] {
+  --bg: #111111;
+  --bg-soft: #141414;
+  --bg-elevated: #181818;
+  --panel: #151515;
+  --panel-2: #1d1d1d;
+  --panel-3: #262626;
+  --border: #323232;
+  --border-strong: #454545;
+  --text: #f1f1f1;
+  --text-soft: #d3d3d3;
+  --muted: #9d9d9d;
+  --muted-2: #757575;
+  --terminal-bg: #0c0c0c;
+}
+
 [data-theme='ocean'] {
   --bg: #061018;
   --bg-soft: #07141d;
@@ -101,6 +121,70 @@
   --terminal-bg: #030a05;
 }
 
+[data-theme='nebula'] {
+  --bg: #0b0815;
+  --bg-soft: #0e0a1a;
+  --bg-elevated: #120d21;
+  --panel: #100b1d;
+  --panel-2: #181127;
+  --panel-3: #211733;
+  --border: #2b1f42;
+  --border-strong: #3d2d5c;
+  --text: #ece7f7;
+  --text-soft: #d0c6e8;
+  --muted: #9b8fb8;
+  --muted-2: #74688f;
+  --terminal-bg: #07050f;
+}
+
+[data-theme='sunset'] {
+  --bg: #140b09;
+  --bg-soft: #180e0b;
+  --bg-elevated: #1d120e;
+  --panel: #1a0f0b;
+  --panel-2: #241610;
+  --panel-3: #2f1d15;
+  --border: #40281d;
+  --border-strong: #5a3828;
+  --text: #f5e7de;
+  --text-soft: #dfc8b9;
+  --muted: #b0917f;
+  --muted-2: #876b5a;
+  --terminal-bg: #0d0604;
+}
+
+[data-theme='rose'] {
+  --bg: #12080d;
+  --bg-soft: #160a11;
+  --bg-elevated: #1b0d15;
+  --panel: #170a11;
+  --panel-2: #21101a;
+  --panel-3: #2c1623;
+  --border: #3b1d2e;
+  --border-strong: #552b42;
+  --text: #f4e6ed;
+  --text-soft: #ddc4d0;
+  --muted: #ad8b9b;
+  --muted-2: #856576;
+  --terminal-bg: #0b0408;
+}
+
+[data-theme='coffee'] {
+  --bg: #100d0a;
+  --bg-soft: #14100c;
+  --bg-elevated: #19140f;
+  --panel: #16110d;
+  --panel-2: #1f1914;
+  --panel-3: #2a211a;
+  --border: #382c23;
+  --border-strong: #4e3d30;
+  --text: #f0e8df;
+  --text-soft: #d7cab9;
+  --muted: #a89986;
+  --muted-2: #80725f;
+  --terminal-bg: #0a0705;
+}
+
 [data-theme='light'] {
   --bg: #eef1f7;
   --bg-soft: #f3f5fa;
@@ -123,9 +207,42 @@
   --warning-soft: rgba(167, 106, 0, 0.1);
   --accent-text: color-mix(in srgb, var(--accent) 45%, #0b1220);
   --terminal-bg: #fbfcfe;
+  --tab-bg: var(--panel-3);
+  --tab-bg-hover: var(--panel-2);
+  --tab-bg-active: var(--panel);
   --shadow-lg: 0 24px 70px rgba(34, 48, 74, 0.22);
   --shadow-md: 0 10px 30px rgba(34, 48, 74, 0.14);
   --shadow-sm: 0 4px 14px rgba(34, 48, 74, 0.1);
+}
+
+[data-theme='paper'] {
+  --bg: #f4f0e8;
+  --bg-soft: #f8f5ef;
+  --bg-elevated: #fcfaf6;
+  --panel: #fffdf9;
+  --panel-2: #f4efe6;
+  --panel-3: #eae3d7;
+  --border: #ded5c6;
+  --border-strong: #cbbfa9;
+  --text: #2b2418;
+  --text-soft: #473d2d;
+  --muted: #716451;
+  --muted-2: #8d7f6b;
+  --danger: #b3261e;
+  --danger-soft: rgba(179, 38, 30, 0.09);
+  --success: #4e6b2f;
+  --success-soft: rgba(78, 107, 47, 0.1);
+  --moss: #66704f;
+  --warning: #8a5a00;
+  --warning-soft: rgba(138, 90, 0, 0.1);
+  --accent-text: color-mix(in srgb, var(--accent) 45%, #2b2418);
+  --terminal-bg: #fdfaf4;
+  --tab-bg: var(--panel-3);
+  --tab-bg-hover: var(--panel-2);
+  --tab-bg-active: var(--panel);
+  --shadow-lg: 0 24px 70px rgba(68, 52, 30, 0.2);
+  --shadow-md: 0 10px 30px rgba(68, 52, 30, 0.13);
+  --shadow-sm: 0 4px 14px rgba(68, 52, 30, 0.09);
 }
 
 * {
@@ -426,8 +543,17 @@ kbd {
   display: flex;
   align-items: center;
   justify-content: center;
+  gap: 7px;
   flex-shrink: 0;
   padding-right: 2px;
+}
+
+.titlebar-brand-name {
+  color: var(--text);
+  font-size: 12.5px;
+  font-weight: 700;
+  letter-spacing: -0.015em;
+  white-space: nowrap;
 }
 
 .titlebar .tabbar {
@@ -440,9 +566,8 @@ kbd {
   -webkit-app-region: drag;
 }
 
-/* As abas e os botões continuam clicáveis; os vãos da barra movem a janela. */
-.titlebar .tabbar .tab,
-.titlebar .tabbar-actions {
+/* As abas continuam clicáveis; os vãos da barra movem a janela. */
+.titlebar .tabbar .tab {
   -webkit-app-region: no-drag;
 }
 
@@ -1259,7 +1384,7 @@ kbd {
   padding: 0 5px 0 9px;
   border: 1px solid var(--border);
   border-radius: 7px;
-  background: var(--panel-2);
+  background: var(--tab-bg);
   color: var(--muted);
   cursor: default;
   flex-shrink: 0;
@@ -1271,22 +1396,18 @@ kbd {
 }
 
 .tab:hover {
-  background: var(--panel-3);
+  background: var(--tab-bg-hover);
   border-color: var(--border-strong);
   color: var(--text-soft);
 }
 
-/* Aba ativa no estilo do Termus: mais escura que a barra e encostada no
-   conteúdo, enquanto as inativas continuam como pílulas elevadas. */
+/* Aba ativa com o mesmo formato de pílula; o destaque vem do fundo mais
+   claro, da borda acentuada e do texto com maior contraste. */
 .tab.active {
-  align-self: flex-end;
-  height: 100%;
-  border-color: var(--border-strong);
-  border-bottom-color: var(--bg);
-  border-radius: 8px 8px 0 0;
-  background: var(--bg);
+  border-color: var(--tab-border-active);
+  background: var(--tab-bg-active);
   color: var(--text);
-  box-shadow: inset 0 1px 0 color-mix(in srgb, white 5%, transparent);
+  box-shadow: inset 0 1px 0 color-mix(in srgb, white 7%, transparent);
 }
 
 .tab.active .tab-title {
@@ -1422,13 +1543,6 @@ kbd {
 .tab-new:hover {
   background: var(--panel-2);
   color: var(--text);
-}
-
-.tabbar-actions {
-  display: flex;
-  align-items: center;
-  gap: 3px;
-  flex-shrink: 0;
 }
 
 /* ============================================================
@@ -2146,7 +2260,8 @@ kbd {
   animation: fade-in 120ms ease-out;
 }
 
-[data-theme='light'] .modal-backdrop {
+[data-theme='light'] .modal-backdrop,
+[data-theme='paper'] .modal-backdrop {
   background: rgba(28, 40, 60, 0.35);
 }
 
@@ -3056,6 +3171,95 @@ kbd {
 .theme-description {
   color: var(--muted-2);
   font-size: 8.5px;
+}
+
+.accent-picker {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 10px 11px;
+  border: 1px solid var(--border);
+  border-radius: 9px;
+  background: var(--panel-2);
+}
+
+.accent-picker-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 14px;
+}
+
+.accent-current {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  flex-shrink: 0;
+  padding: 4px 7px;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: var(--panel);
+  color: var(--muted);
+  font-family: var(--font-mono);
+  font-size: 8.5px;
+}
+
+.accent-current-dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  box-shadow: 0 0 0 1px color-mix(in srgb, var(--text) 18%, transparent);
+}
+
+.accent-grid {
+  display: grid;
+  grid-template-columns: repeat(11, 24px);
+  gap: 6px;
+}
+
+.accent-swatch {
+  position: relative;
+  width: 24px;
+  height: 24px;
+  flex: 0 0 auto;
+  border: 1px solid color-mix(in srgb, var(--text) 12%, transparent);
+  border-radius: 7px;
+  transition:
+    transform 110ms ease,
+    box-shadow 110ms ease;
+}
+
+.accent-swatch:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 3px 8px rgba(0, 0, 0, 0.22);
+}
+
+.accent-swatch.active {
+  box-shadow:
+    0 0 0 2px var(--panel-2),
+    0 0 0 3px var(--text-soft);
+}
+
+.accent-swatch.active::after {
+  content: '';
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  transform: translate(-50%, -50%);
+  background: #fff;
+  box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.55);
+}
+
+.accent-custom-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding-top: 9px;
+  border-top: 1px solid var(--border);
 }
 
 .color-input {
