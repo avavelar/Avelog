@@ -1,0 +1,52 @@
+name: Sugerir uma melhoria
+description: Proponha uma funcionalidade ou melhoria de experiência.
+title: '[Ideia]: '
+labels:
+  - enhancement
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Descreva o problema antes da solução. Isso ajuda a avaliar a proposta
+        sem presumir uma implementação específica.
+
+  - type: textarea
+    id: problema
+    attributes:
+      label: Qual problema esta melhoria resolve?
+      description: Descreva a situação atual e quem é afetado.
+    validations:
+      required: true
+
+  - type: textarea
+    id: solucao
+    attributes:
+      label: Solução proposta
+      description: Como você imagina que o Avelog deveria se comportar?
+    validations:
+      required: true
+
+  - type: textarea
+    id: alternativas
+    attributes:
+      label: Alternativas consideradas
+      description: Outras abordagens ou soluções temporárias que você já tentou.
+    validations:
+      required: false
+
+  - type: textarea
+    id: contexto
+    attributes:
+      label: Contexto adicional
+      description: Capturas, exemplos de outros apps ou detalhes de uso.
+      render: text
+    validations:
+      required: false
+
+  - type: checkboxes
+    id: confirmacoes
+    attributes:
+      label: Confirmação
+      options:
+        - label: Procurei issues e discussões existentes antes de enviar esta sugestão.
+          required: true

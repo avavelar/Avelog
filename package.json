@@ -2,19 +2,40 @@
   "name": "avelog",
   "version": "1.2.1",
   "description": "Avelog - Terminal SSH e Telnet portátil para Windows",
+  "homepage": "https://github.com/avavelar/Avelog#readme",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/avavelar/Avelog.git"
+  },
+  "bugs": {
+    "url": "https://github.com/avavelar/Avelog/issues"
+  },
+  "keywords": [
+    "ssh",
+    "telnet",
+    "terminal",
+    "electron",
+    "windows",
+    "portable"
+  ],
   "main": "./out/main/index.js",
   "author": "Avelog",
   "license": "MIT",
   "private": true,
   "type": "commonjs",
+  "engines": {
+    "node": ">=22"
+  },
   "scripts": {
     "dev": "electron-vite dev",
     "start": "electron-vite preview",
     "build": "electron-vite build",
     "typecheck": "tsc --noEmit -p tsconfig.node.json && tsc --noEmit -p tsconfig.web.json",
+    "check": "npm run typecheck && npm run build",
     "icon": "node scripts/make-icon.mjs",
-    "dist": "npm run build && electron-builder --win portable && electron-builder --win zip -c.compression=normal",
-    "dist:portable": "npm run build && electron-builder --win portable"
+    "dist": "electron-vite build && electron-builder --win portable && electron-builder --win zip --config.compression=normal",
+    "dist:portable": "electron-vite build && electron-builder --win portable",
+    "dist:zip": "electron-vite build && electron-builder --win zip --config.compression=normal"
   },
   "dependencies": {
     "@xterm/addon-fit": "^0.11.0",

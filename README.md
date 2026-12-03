@@ -1,23 +1,40 @@
 # Avelog
 
+[![CI](https://github.com/avavelar/Avelog/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/avavelar/Avelog/actions/workflows/ci.yml)
+[![CodeQL](https://github.com/avavelar/Avelog/actions/workflows/codeql.yml/badge.svg?branch=main)](https://github.com/avavelar/Avelog/actions/workflows/codeql.yml)
+[![Release](https://img.shields.io/github/v/release/avavelar/Avelog?sort=semver)](https://github.com/avavelar/Avelog/releases/latest)
+[![Licença](https://img.shields.io/github/license/avavelar/Avelog)](LICENSE)
+
 Terminal SSH e Telnet portátil para Windows 11, com interface em português.
 
-## Como usar
+## Baixar
 
-O app não precisa de instalação. Escolha um dos arquivos em `release`:
+Baixe a versão mais recente na página de
+[Releases](https://github.com/avavelar/Avelog/releases/latest):
 
-- `Avelog-1.2.1-portatil.exe` — executável único, ideal para levar em pendrive.
-  É maior porque o conteúdo fica sem compressão para abrir mais rápido.
-- `Avelog-1.2.1-portatil.zip` — menor; basta extrair a pasta e executar
+- `Avelog-<versão>-portatil.exe` — executável único, ideal para levar em
+  pendrive. É maior porque o conteúdo fica sem compressão para abrir mais
+  rápido.
+- `Avelog-<versão>-portatil.zip` — menor; basta extrair a pasta e executar
   `Avelog.exe`. Depois da primeira extração, abre rapidamente.
 
-Na primeira execução, o Avelog cria a pasta `AvelogData` ao lado do executável
-(no caso do `.exe` portátil, ao lado do arquivo que você executou). Todos os
-hosts, grupos, chaves, snippets e configurações ficam nessa pasta. Para migrar
-o app, copie o executável e a pasta `AvelogData` juntos.
+Cada release também publica um `SHA256SUMS.txt` para conferir a integridade dos
+arquivos:
+
+```powershell
+Get-FileHash .\Avelog-1.2.1-portatil.exe -Algorithm SHA256
+```
 
 > O executável não tem assinatura digital. Se o Windows exibir o aviso do
 > SmartScreen, clique em "Mais informações" e depois em "Executar assim mesmo".
+
+## Como usar
+
+O app não precisa de instalação. Na primeira execução, o Avelog cria a pasta
+`AvelogData` ao lado do executável (no caso do `.exe` portátil, ao lado do
+arquivo que você executou). Todos os hosts, grupos, chaves, snippets e
+configurações ficam nessa pasta. Para migrar o app, copie o executável e a pasta
+`AvelogData` juntos.
 
 ## Recursos
 
@@ -98,26 +115,43 @@ diálogo abre por padrão na pasta Documentos.
 
 ## Desenvolvimento
 
-O projeto usa Node portátil em `.tools/node` (não é necessário instalar Node no
-sistema). No PowerShell:
+### Requisitos
+
+- Windows 11
+- [Node.js](https://nodejs.org/) 22 ou superior
+- npm
 
 ```powershell
-$env:Path = "$PWD\.tools\node;$env:Path"
-& .\.tools\node\npm.cmd install
-& .\.tools\node\npm.cmd run dev
+npm ci
+npm run dev
 ```
 
-Verificações e build:
+### Scripts
 
-```powershell
-& .\.tools\node\npm.cmd run typecheck
-& .\.tools\node\npm.cmd run build
-& .\.tools\node\npm.cmd run dist
-```
+| Comando | Descrição |
+| --- | --- |
+| `npm run dev` | Inicia o app em modo de desenvolvimento |
+| `npm run typecheck` | Verifica os tipos do processo principal e do renderer |
+| `npm run build` | Compila main, preload e renderer |
+| `npm run check` | Executa `typecheck` e `build` em sequência |
+| `npm run start` | Executa a compilação local |
+| `npm run dist` | Gera o `.exe` e o `.zip` portáteis em `release/` |
+| `npm run dist:portable` | Gera apenas o executável portátil |
+| `npm run dist:zip` | Gera apenas o zip portátil |
 
-`npm run dist` gera o executável portátil e o zip em `release/`. O `.exe` usa
-armazenamento sem compressão para iniciar mais rápido; o `.zip` usa compressão
-normal para ficar menor.
+`npm run dist` gera os artefatos em `release/`, que não é versionado. O `.exe`
+usa armazenamento sem compressão para iniciar mais rápido; o `.zip` usa
+compressão normal para ficar menor.
+
+### Estrutura
+
+| Pasta | Conteúdo |
+| --- | --- |
+| `src/main` | Processo principal do Electron: SSH, Telnet, armazenamento e IPC |
+| `src/preload` | Ponte segura entre o processo principal e a interface |
+| `src/renderer` | Interface React, terminal xterm.js e estilos |
+| `src/shared` | Tipos e contratos de IPC compartilhados |
+| `scripts` | Geração de ícone, servidores de teste e automação via CDP |
 
 ### Servidores de teste
 
@@ -125,7 +159,7 @@ normal para ficar menor.
 e um Telnet em `127.0.0.1:2323`:
 
 ```powershell
-& .\.tools\node\node.exe scripts\test-servers.mjs
+node scripts/test-servers.mjs
 ```
 
 ### Automação de testes
@@ -143,3 +177,15 @@ e um Telnet em `127.0.0.1:2323`:
   Se a chave mudar, o Avelog bloqueia a conexão e pede confirmação.
 - A gravação não registra teclas digitadas diretamente; apenas o que o servidor
   devolve (o eco remoto pode aparecer, como em qualquer terminal).
+
+Para relatar uma vulnerabilidade, siga o [SECURITY.md](SECURITY.md). Não abra
+issues públicas com dados sensíveis.
+
+## Contribuição
+
+Leia o [CONTRIBUTING.md](CONTRIBUTING.md) antes de enviar um pull request. O
+histórico de mudanças está no [CHANGELOG.md](CHANGELOG.md).
+
+## Licença
+
+Distribuído sob a licença [MIT](LICENSE). Copyright © 2026 Avelog.

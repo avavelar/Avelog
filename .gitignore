@@ -4,3 +4,21 @@ release/
 .tools/
 .dev-data/
 *.log
+
+# Sistema operacional e editores
+.DS_Store
+Thumbs.db
+desktop.ini
+.idea/
+.fleet/
+
+# Variáveis de ambiente e cobertura
+.env
+.env.*
+!.env.example
+coverage/
+*.tsbuildinfo
+
+# Arquivos locais de build e testes
+dist/
+*.local

@@ -1,0 +1,37 @@
+# Changelog
+
+Todas as mudanças relevantes deste projeto são registradas neste arquivo.
+
+O formato segue o [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/)
+e o projeto usa [Versionamento Semântico](https://semver.org/lang/pt-BR/).
+
+## [Não lançado]
+
+## [1.2.1] - 2026-12-03
+
+### Adicionado
+
+- Catálogo com 12 temas e 22 cores de destaque predefinidas, totalizando 264
+  combinações, além do seletor de cor personalizada.
+- Temas Nebulosa, Pôr do sol, Rosé, Café, Papel e Grafite claro.
+- Cores de terminal e da barra de título sincronizadas com o tema escolhido.
+- Cores personalizadas de fundo, texto, seleção e texto selecionado por host.
+
+### Alterado
+
+- O tema Grafite claro é uma variação mais clara do Grafite. Configurações que
+  apontavam para o antigo tema Ártico são migradas automaticamente.
+- Abas receberam contraste mais suave entre o estado ativo e os inativos, sem o
+  contorno grosseiro da versão anterior.
+- Identidade visual, barra superior e tela de aparência foram refinadas.
+
+## [1.1.0] - 2026-12-02
+
+### Adicionado
+
+- Temas de interface e divisão livre de painéis.
+- Reordenação de abas por arrasto e criação de painéis aninhados.
+
+### Corrigido
+
+- Arrasto da janela, foco do terminal e ajustes visuais das abas.

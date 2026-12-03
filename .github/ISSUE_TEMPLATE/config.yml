@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Documentação e downloads
+    url: https://github.com/avavelar/Avelog#readme
+    about: Consulte os requisitos, atalhos e instruções de uso.
+  - name: Relatar uma vulnerabilidade
+    url: https://github.com/avavelar/Avelog/security/advisories/new
+    about: Envie relatos de segurança em canal privado, nunca em uma issue pública.

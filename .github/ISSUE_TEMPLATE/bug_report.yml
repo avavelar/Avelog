@@ -1,0 +1,76 @@
+name: Relatar um bug
+description: Informe um problema reproduzível no Avelog.
+title: '[Bug]: '
+labels:
+  - bug
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Obrigado por ajudar a melhorar o Avelog. Antes de continuar, procure
+        uma issue semelhante e remova qualquer dado sensível do relato.
+
+  - type: textarea
+    id: descricao
+    attributes:
+      label: Descrição do problema
+      description: O que aconteceu e o que você esperava que acontecesse?
+    validations:
+      required: true
+
+  - type: textarea
+    id: passos
+    attributes:
+      label: Passos para reproduzir
+      placeholder: |
+        1. Abra o Avelog
+        2. Conecte-se a ...
+        3. Clique em ...
+    validations:
+      required: true
+
+  - type: input
+    id: versao
+    attributes:
+      label: Versão do Avelog
+      placeholder: '1.2.1'
+    validations:
+      required: true
+
+  - type: dropdown
+    id: formato
+    attributes:
+      label: Formato de execução
+      options:
+        - Executável portátil (.exe)
+        - Zip portátil
+        - Compilação local
+    validations:
+      required: true
+
+  - type: input
+    id: windows
+    attributes:
+      label: Versão do Windows
+      placeholder: 'Windows 11 24H2'
+    validations:
+      required: true
+
+  - type: textarea
+    id: evidencias
+    attributes:
+      label: Capturas, logs ou detalhes adicionais
+      description: Remova senhas, chaves privadas, endereços IP e nomes de usuário reais.
+      render: text
+    validations:
+      required: false
+
+  - type: checkboxes
+    id: confirmacoes
+    attributes:
+      label: Confirmações
+      options:
+        - label: Procurei issues existentes antes de abrir este relato.
+          required: true
+        - label: Removi dados sensíveis das capturas e dos logs.
+          required: true
