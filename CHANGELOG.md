@@ -7,6 +7,13 @@ e o projeto usa [Versionamento Semântico](https://semver.org/lang/pt-BR/).
 
 ## [Não lançado]
 
+## [1.2.2] - 2026-12-03
+
+### Alterado
+
+- Dependências atualizadas: `lucide-react` 1.84.0, `sharp` 0.35.6 e
+  `cross-spawn` 7.1.2.
+
 ## [1.2.1] - 2026-12-03
 
 ### Adicionado
