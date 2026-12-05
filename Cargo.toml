@@ -1,0 +1,39 @@
+[package]
+name = "avelog"
+version = "1.2.2"
+edition = "2024"
+description = "Avelog — terminal SSH e Telnet nativo"
+license = "MIT"
+
+[dependencies]
+aes-gcm = "0.11"
+alacritty_terminal = "0.26.0"
+base64 = "0.23"
+gpui = { version = "0.2.2", features = ["runtime_shaders"] }
+rand = "0.10"
+russh = "0.66.0"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+tokio = { version = "1", features = ["rt", "net", "time", "macros", "sync", "io-util"] }
+
+[patch.crates-io]
+# `block` (via cocoa/metal/core-video do gpui) e `stacksafe-macro` (via
+# stacksafe) estão na última versão publicada, mas ainda contêm código que uma
+# versão futura do Rust vai rejeitar. As cópias em vendor/ corrigem só isso.
+block = { path = "vendor/block" }
+stacksafe-macro = { path = "vendor/stacksafe-macro" }
+
+[profile.release]
+# Release final (o `.app`/`.exe`/AppImage que vai para o usuário). `opt-level`,
+# `overflow-checks`, `debug-assertions`, `debug` e `incremental` já têm estes
+# valores por padrão; ficam escritos para o build não mudar se o padrão mudar.
+opt-level = 3           # otimização máxima
+lto = "fat"             # inlining entre crates: código menor e mais rápido
+codegen-units = 1       # o LLVM enxerga a crate inteira de uma vez
+panic = "abort"         # sem desenrolar a pilha nem tabelas de unwind
+strip = "symbols"       # sem tabela de símbolos: binário ~40% menor
+debug = false           # sem DWARF (não é um build para depurar)
+debug-assertions = false
+overflow-checks = false
+incremental = false     # sem cache incremental, que só serve ao dia a dia
+# O LTO deixa o build mais lento; `cargo build` (debug) não muda.

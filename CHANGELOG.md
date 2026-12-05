@@ -7,6 +7,28 @@ e o projeto usa [Versionamento Semântico](https://semver.org/lang/pt-BR/).
 
 ## [Não lançado]
 
+### Adicionado
+
+- O app nativo em Rust + GPUI em macOS, Windows e Linux: janela, doze temas e
+  22 cores de destaque com seletor próprio, cores do terminal por host, logo e
+  abas novas, cofre em AES-256-GCM, SSH (`russh`) e Telnet, terminal
+  (`alacritty_terminal`), abas, painéis, snippets, gravação de sessão e busca.
+  É a versão 1.2.2 do app.
+- Servidor de testes das conexões em Rust (`cargo run --bin test-server`).
+
+### Alterado
+
+- O Avelog passa a ser o app nativo: o código, os assets e os scripts de
+  empacotamento ficam na raiz do repositório, e CI, CodeQL, dependabot e
+  documentação acompanham.
+
+### Removido
+
+- A versão Electron: o TypeScript do processo principal, preload e renderer
+  (React/xterm.js), o build em Node (electron-vite e electron-builder) e os
+  `tsconfig*.json`.
+- O servidor de testes em Node (`scripts/test-servers.mjs`).
+
 ## [1.2.2] - 2026-12-03
 
 ### Alterado

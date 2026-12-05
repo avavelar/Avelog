@@ -2,11 +2,11 @@
 
 *.png binary
 *.ico binary
+*.icns binary
 *.jpg binary
 *.jpeg binary
 *.gif binary
 *.webp binary
 *.exe binary
 *.zip binary
-
-package-lock.json linguist-generated=true
+*.AppImage binary

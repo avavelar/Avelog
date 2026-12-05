@@ -17,15 +17,9 @@ permissions:
 
 jobs:
   analyze:
-    name: Analisar JavaScript e TypeScript
-    runs-on: windows-latest
+    name: Analisar Rust
+    runs-on: ubuntu-latest
     timeout-minutes: 30
-
-    strategy:
-      fail-fast: false
-      matrix:
-        language:
-          - javascript-typescript
 
     steps:
       - name: Checkout
@@ -34,7 +28,8 @@ jobs:
       - name: Inicializar CodeQL
         uses: github/codeql-action/init@v4
         with:
-          languages: ${{ matrix.language }}
+          languages: rust
+          build-mode: none
 
       - name: Analisar
         uses: github/codeql-action/analyze@v4

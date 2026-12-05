@@ -7,7 +7,7 @@ on:
   workflow_dispatch:
     inputs:
       tag:
-        description: 'Tag existente a publicar (ex.: v1.2.1)'
+        description: 'Tag existente a publicar (ex.: v1.2.2)'
         required: true
         type: string
 
@@ -19,64 +19,115 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
-  release:
-    name: Gerar artefatos
-    runs-on: windows-latest
-    timeout-minutes: 40
+  versao:
+    name: Validar versão
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      versao: ${{ steps.ler.outputs.versao }}
 
     steps:
       - name: Checkout
         uses: actions/checkout@v7
         with:
-          ref: ${{ inputs.tag || github.ref }}
+          ref: ${{ inputs.tag || github.ref_name }}
 
-      - name: Configurar Node.js
-        uses: actions/setup-node@v7
-        with:
-          node-version: 24
-          cache: npm
-
-      - name: Instalar dependências
-        run: npm ci
-
-      - name: Validar versão
-        shell: pwsh
+      - name: Conferir a versão do Cargo.toml
+        id: ler
         env:
           RELEASE_TAG: ${{ inputs.tag || github.ref_name }}
         run: |
-          $tag = $env:RELEASE_TAG.TrimStart('v')
-          $version = (Get-Content package.json -Raw | ConvertFrom-Json).version
-          if ($version -ne $tag) {
-            throw "A versão do package.json ($version) não corresponde à tag ($tag)."
-          }
-          Write-Output "Versão validada: $version"
+          versao=$(sed -n 's/^version = "\(.*\)"/\1/p' Cargo.toml | head -n1)
+          if [ "v$versao" != "$RELEASE_TAG" ]; then
+            echo "A versão do Cargo.toml ($versao) não corresponde à tag ($RELEASE_TAG)." >&2
+            exit 1
+          fi
+          echo "versao=$versao" >> "$GITHUB_OUTPUT"
+          echo "Versão validada: $versao"
 
-      - name: Verificar tipos
-        run: npm run typecheck
+  build:
+    name: ${{ matrix.name }}
+    needs: versao
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: windows-latest
+            name: Windows
+            script: pwsh -File scripts/build-windows.ps1
+          - os: ubuntu-latest
+            name: Linux
+            script: bash scripts/build-linux.sh
+          - os: macos-latest
+            name: macOS
+            script: bash scripts/build-macos.sh
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 60
 
-      - name: Compilar
-        run: npm run build
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+        with:
+          ref: ${{ inputs.tag || github.ref_name }}
 
-      - name: Empacotar executável portátil
-        run: npx electron-builder --win portable --publish never
-        env:
-          CSC_IDENTITY_AUTO_DISCOVERY: 'false'
+      - name: Instalar Rust
+        uses: dtolnay/rust-toolchain@stable
 
-      - name: Empacotar zip portátil
-        run: npx electron-builder --win zip --config.compression=normal --publish never
-        env:
-          CSC_IDENTITY_AUTO_DISCOVERY: 'false'
+      - name: Dependências do Linux
+        if: matrix.name == 'Linux'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libxkbcommon-dev libwayland-dev libx11-dev libxcb1-dev \
+            libasound2-dev libfontconfig1-dev libssl-dev pkg-config
+
+      - name: Instalar appimagetool
+        if: matrix.name == 'Linux'
+        run: |
+          curl -fsSL -o /tmp/appimagetool \
+            https://github.com/AppImage/appimagetool/releases/download/continuous/appimagetool-x86_64.AppImage
+          chmod +x /tmp/appimagetool
+          sudo cp /tmp/appimagetool /usr/local/bin/appimagetool
+
+      - name: Compilar e empacotar
+        run: ${{ matrix.script }}
+
+      - name: Compactar o app do macOS
+        if: matrix.name == 'macOS'
+        run: |
+          ditto -c -k --sequesterRsrc --keepParent release/Avelog.app \
+            "release/Avelog-${{ needs.versao.outputs.versao }}-macos-$(uname -m).zip"
+
+      - name: Salvar artefatos
+        uses: actions/upload-artifact@v4
+        with:
+          name: avelog-${{ matrix.name }}
+          path: release/**
+          if-no-files-found: error
+
+  publicar:
+    name: Publicar release
+    needs: [versao, build]
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+
+    steps:
+      - name: Baixar artefatos
+        uses: actions/download-artifact@v4
+        with:
+          path: artifacts
+          merge-multiple: true
 
       - name: Gerar checksums
-        shell: pwsh
         run: |
-          $files = Get-ChildItem release -File | Where-Object { $_.Extension -in '.exe', '.zip' }
-          $lines = foreach ($file in $files) {
-            $hash = (Get-FileHash $file.FullName -Algorithm SHA256).Hash
-            "$hash  $($file.Name)"
-          }
-          $lines | Set-Content release/SHA256SUMS.txt -Encoding ascii
-          Get-Content release/SHA256SUMS.txt
+          cd artifacts
+          shopt -s nullglob
+          files=( *.exe *.zip *.AppImage )
+          if [ ${#files[@]} -eq 0 ]; then
+            echo "Nenhum artefato para publicar." >&2
+            exit 1
+          fi
+          sha256sum "${files[@]}" > SHA256SUMS.txt
+          cat SHA256SUMS.txt
 
       - name: Publicar release
         uses: softprops/action-gh-release@v3
@@ -86,6 +137,7 @@ jobs:
           generate_release_notes: true
           fail_on_unmatched_files: true
           files: |
-            release/*-portatil.exe
-            release/*-portatil.zip
-            release/SHA256SUMS.txt
+            artifacts/*.exe
+            artifacts/*.zip
+            artifacts/*.AppImage
+            artifacts/SHA256SUMS.txt

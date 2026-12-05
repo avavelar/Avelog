@@ -14,63 +14,79 @@ trabalho, os padrões do projeto e o que é esperado em uma contribuição.
 
 Requisitos:
 
-- Windows 11
-- [Node.js](https://nodejs.org/) 22 ou superior
-- npm
+- [Rust](https://rustup.rs/) estável (edition 2024)
+- Git
+- No Linux: `libxkbcommon-dev`, `libwayland-dev`, `libx11-dev`, `libxcb1-dev`,
+  `libasound2-dev`, `libfontconfig1-dev`, `libssl-dev` e `pkg-config`
+- No Windows: Windows SDK (o `fxc.exe` compila os shaders do GPUI)
+- No macOS: Xcode Command Line Tools (para `codesign` no empacotamento)
 
-```powershell
-npm ci
-npm run dev
+```bash
+git clone https://github.com/avavelar/Avelog.git
+cd Avelog
+cargo run
 ```
 
-O app é específico para Windows; o terminal e a criptografia usam APIs do
-sistema operacional.
+O app é nativo em Rust + GPUI: a janela é desenhada pelo GPUI, o terminal usa o
+motor do Alacritty/Zed e o SSH usa o `russh`. Não há Node, npm nem Electron no
+fluxo de desenvolvimento.
 
 ## Scripts
 
 | Comando | Descrição |
 | --- | --- |
-| `npm run dev` | Inicia o app em modo de desenvolvimento |
-| `npm run typecheck` | Verifica os tipos do processo principal e do renderer |
-| `npm run build` | Compila main, preload e renderer |
-| `npm run start` | Executa a compilação local |
-| `npm run dist` | Gera o `.exe` e o `.zip` portáteis em `release/` |
-| `npm run dist:portable` | Gera apenas o executável portátil |
-| `npm run dist:zip` | Gera apenas o zip portátil |
-| `npm run icon` | Regenera os ícones a partir do SVG em `scripts/make-icon.mjs` |
+| `cargo run` | Abre o app em modo de desenvolvimento |
+| `cargo build` | Compila em modo debug |
+| `cargo build --release` | Compila otimizado (LTO; ~3,5 min) |
+| `cargo fmt` | Formata o código |
+| `cargo clippy --all-targets` | Executa o lint |
+| `cargo run --bin test-server` | Sobe o SSH em `127.0.0.1:2222` e o Telnet em `127.0.0.1:2323` |
+| `cargo run --bin smoke` | Testa as conexões e imprime o cofre |
+| `scripts/build-macos.sh` | Gera `release/Avelog.app` |
+| `scripts/build-linux.sh` | Gera `release/Avelog.AppDir` (e o AppImage) |
+| `scripts/build-windows.ps1` | Gera `release/Avelog-<versão>-portatil.exe` e o `.zip` |
+
+Os servidores de teste (`cargo run --bin test-server`) aceitam `demo` /
+`demo123` e qualquer chave do usuário `demo`; o `smoke` conecta nos dois e
+exercita o cofre. A interface tem um roteiro próprio com `AVELOG_TEST_UI=1`.
 
 ## Padrões de código
 
-- TypeScript em modo `strict`; evite `any` sem necessidade.
-- Mantenha o estilo existente: 2 espaços, aspas simples e sem ponto e vírgula.
+- Rust 2024, formatado com `cargo fmt` (4 espaços) e sem avisos novos do
+  `cargo clippy`.
 - Textos da interface, mensagens de erro e documentação em português.
-- Preserve a compatibilidade dos dados salvos em `AvelogData`. Ao alterar
-  tipos persistidos, inclua migração e validação em `src/main/store.ts`.
+- Preserve a compatibilidade dos dados salvos em `AvelogData`. Ao alterar tipos
+  persistidos, inclua migração e validação em `src/store.rs`.
+- Não edite dependências fora de `vendor/`; as cópias de lá corrigem só o que
+  impede a compilação com as versões futuras do Rust.
 - Não inclua senhas, chaves, endereços reais ou outros dados sensíveis em
   commits, issues, capturas de tela ou testes.
 
 ## Checklist do pull request
 
-- [ ] `npm run typecheck` passa.
-- [ ] `npm run build` passa.
-- [ ] A mudança foi testada no Windows 11.
+- [ ] `cargo fmt --check` passa.
+- [ ] `cargo clippy --all-targets` passa.
+- [ ] `cargo build --release` passa.
+- [ ] A mudança foi testada no meu sistema (macOS, Windows ou Linux).
 - [ ] Mudanças visuais incluem captura de tela ou descrição do antes/depois.
 - [ ] O `CHANGELOG.md` foi atualizado quando a mudança é visível ao usuário.
 - [ ] Nenhum dado sensível ou artefato de `release/` foi incluído.
 
 ## Publicação
 
-O workflow `Release` é executado ao enviar uma tag `v*.*.*` e publica os
-artefatos e o `SHA256SUMS.txt` automaticamente. Para republicar uma tag
+O workflow `Release` é executado ao enviar uma tag `v*.*.*` e publica os três
+sistemas e o `SHA256SUMS.txt` automaticamente. Para republicar uma tag
 existente, use **Actions → Release → Run workflow** e informe a tag.
 
 Antes de criar a tag:
 
-1. Atualize a versão em `package.json` e `package-lock.json`.
+1. Atualize `version` no `Cargo.toml`; os scripts de empacotamento leem a versão
+   de lá e o `Cargo.lock` acompanha no build.
 2. Registre a mudança no `CHANGELOG.md`.
-3. Execute `npm run check` e `npm run dist` localmente.
-4. Crie e envie a tag: `git tag -a v1.2.1 -m "Avelog 1.2.1"` e
-   `git push origin v1.2.1`.
+3. Execute `cargo fmt --check`, `cargo clippy --all-targets` e
+   `cargo build --release`.
+4. Crie e envie a tag: `git tag -a v1.2.2 -m "Avelog 1.2.2"` e
+   `git push origin v1.2.2`.
 
 ## Commits
 

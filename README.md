@@ -5,82 +5,73 @@
 [![Release](https://img.shields.io/github/v/release/avavelar/Avelog?sort=semver)](https://github.com/avavelar/Avelog/releases/latest)
 [![Licença](https://img.shields.io/github/license/avavelar/Avelog)](LICENSE)
 
-Terminal SSH e Telnet portátil para Windows 11, com interface em português.
+Terminal SSH e Telnet portátil, com interface em português. Um binário nativo em
+Rust + GPUI, sem Electron nem navegador: o terminal usa o mesmo motor do
+Alacritty/Zed e o SSH usa o `russh`. Funciona em macOS, Windows e Linux.
 
 ## Baixar
 
 Baixe a versão mais recente na página de
 [Releases](https://github.com/avavelar/Avelog/releases/latest):
 
-- `Avelog-<versão>-portatil.exe` — executável único, ideal para levar em
-  pendrive. É maior porque o conteúdo fica sem compressão para abrir mais
-  rápido.
-- `Avelog-<versão>-portatil.zip` — menor; basta extrair a pasta e executar
-  `Avelog.exe`. Depois da primeira extração, abre rapidamente.
+- `Avelog-<versão>-macos-<arch>.zip` — o `Avelog.app` (Apple Silicon),
+  assinado ad-hoc.
+- `Avelog-<versão>-<arch>.AppImage` — Linux (x86_64).
+- `Avelog-<versão>-portatil.exe` e o `.zip` — Windows 11, sem instalação.
+- `SHA256SUMS.txt` — confira a integridade dos arquivos:
 
-Cada release também publica um `SHA256SUMS.txt` para conferir a integridade dos
-arquivos:
-
-```powershell
-Get-FileHash .\Avelog-1.2.1-portatil.exe -Algorithm SHA256
+```bash
+sha256sum -c SHA256SUMS.txt
 ```
 
-> O executável não tem assinatura digital. Se o Windows exibir o aviso do
-> SmartScreen, clique em "Mais informações" e depois em "Executar assim mesmo".
+Nenhum arquivo tem assinatura de distribuição. No Windows, se o SmartScreen
+avisar, clique em "Mais informações" e depois em "Executar assim mesmo". No
+macOS, na primeira abertura use o botão direito → **Abrir** (ou rode
+`xattr -d com.apple.quarantine Avelog.app`).
 
 ## Como usar
 
-O app não precisa de instalação. Na primeira execução, o Avelog cria a pasta
-`AvelogData` ao lado do executável (no caso do `.exe` portátil, ao lado do
-arquivo que você executou). Todos os hosts, grupos, chaves, snippets e
-configurações ficam nessa pasta. Para migrar o app, copie o executável e a pasta
-`AvelogData` juntos.
+O app não precisa de instalação e guarda tudo em `AvelogData`, ao lado do
+executável:
+
+- Windows e Linux: a pasta fica ao lado do `.exe`/AppImage.
+- macOS: como o executável fica dentro do `Avelog.app` (`Contents/MacOS`), a
+  pasta é criada ali; mantenha o app e os dados juntos ao atualizar. Para
+  guardar os dados fora do pacote, rode o executável com
+  `AVELOG_DATA="$HOME/Library/Application Support/Avelog"`.
+
+Na primeira execução o app cria a pasta. Hosts, grupos, chaves, snippets e
+configurações ficam ali; para migrar o app, copie o executável e a pasta
+`AvelogData` juntos. `AVELOG_DATA=/caminho` troca a pasta de dados.
 
 ## Recursos
 
-- Conexões SSH e Telnet, com autenticação automática por chaves salvas, agente
-  SSH do Windows ou senha solicitada na conexão.
-- Chaves sem passphrase de `~/.ssh` são importadas automaticamente ao iniciar.
-  O gerenciamento manual continua disponível em **Chaves SSH**.
-- A senha pode ser informada e salva já no cadastro do host (ou depois, ao
-  conectar). Ela fica criptografada no cofre e pode ser removida na edição.
+- Conexões SSH e Telnet, com autenticação automática por chaves salvas, pelo
+  agente SSH ou com a senha pedida na conexão.
+- Chaves sem passphrase de `~/.ssh` são importadas automaticamente ao iniciar;
+  o gerenciamento manual continua em **Chaves SSH**.
+- A senha pode ser salva no cadastro do host e fica criptografada no cofre local
+  (AES-256-GCM; a chave fica em `vault.key`, com permissão 0600).
+- Verificação de chave de host (TOFU) com o fingerprint SHA-256; se a chave
+  mudar, o app bloqueia a conexão e pede confirmação.
 - Abas, painéis divididos e reconexão por painel. Arraste uma aba na barra para
-  reordená-la, como no navegador. Para dividir a tela, arraste a aba até a área
-  do terminal: esquerda/direita lado a lado, topo/baixo empilhado. O arrasto
-  apenas reorganiza as sessões já abertas; ele não cria conexões novas.
-- Divisão livre de painéis: os botões de dividir à direita e abaixo criam
-  árvores de divisão aninhadas, sem limite de painéis por aba.
-- Arraste o cabeçalho de qualquer painel, inclusive o segundo de uma tela
-  dividida, para reorganizar, juntar painéis (solta no centro do outro, com
-  confirmação) ou soltar na barra de abas para desfazer a divisão.
-- O botão **+** e o atalho `Ctrl+T` abrem a lista de hosts salvos. Escolha um
-  host para conectar na hora ou use **Cadastrar novo host**; **Conexão rápida**
-  continua disponível para uma conexão temporária sem salvar.
-- Clique com o botão direito no terminal para colar. Use `Shift` ou `Ctrl` +
-  clique direito para abrir o menu de copiar, selecionar tudo e limpar.
-- Ao encerrar a sessão (por `exit`, logout, saída com qualquer código ou fim da
-  conexão Telnet), o painel fecha automaticamente; se era o último, a aba
-  também fecha. Apenas falhas de conexão mantêm o painel aberto com o aviso e o
-  botão **Reconectar**.
-- Barra superior única com logo, abas e ações; o terminal da sessão ativa
-  recebe o foco do teclado automaticamente ao conectar ou trocar de aba.
-- Barra lateral recolhível pelo botão no canto superior esquerdo ou por
-  `Ctrl+Shift+B`.
-- Cofre de hosts com grupos, favoritos, tags e busca (`Ctrl+K`). Hosts sem
-  grupo aparecem em **Geral**.
-- Senhas e chaves privadas criptografadas com DPAPI (`safeStorage`).
-- Verificação de chave de host (TOFU) com fingerprint SHA-256.
-- Snippets reutilizáveis, executáveis no terminal ativo.
-- 12 temas (escuro, meia-noite, grafite, grafite claro, oceano, floresta,
-  nebulosa, pôr do sol, rosé, café, claro e papel) e 22 cores de destaque
-  predefinidas, com seletor de cor personalizada. São 264 combinações, além de
-  cores personalizáveis para fundo, texto, seleção e texto selecionado do
-  terminal.
-- Gravação de sessão em `.txt`, com botão liga/desliga por painel.
-  O arquivo registra a saída remota e um cabeçalho/rodapé com host, protocolo,
-  início, duração e motivo do encerramento. Sequências ANSI são removidas para
-  o arquivo ficar legível no Bloco de Notas.
-- Busca no terminal (`Ctrl+Shift+F`).
+  reordená-la e arraste até a área do terminal para dividir a tela
+  (esquerda/direita ou topo/baixo). Os botões de dividir criam árvores
+  aninhadas, sem limite de painéis; arraste o cabeçalho de um painel para
+  reorganizar, juntar painéis ou soltar na barra de abas e desfazer a divisão.
+- Barra superior com logo, abas e ações; o terminal da sessão ativa recebe o foco
+  do teclado ao conectar ou trocar de aba. Barra lateral recolhível.
+- Cofre de hosts com grupos, favoritos, tags e busca (`Ctrl K`), snippets
+  reutilizáveis e conexão rápida sem salvar.
+- Doze temas (Escuro, Meia-noite, Grafite, Grafite claro, Oceano, Floresta,
+  Nebulosa, Pôr do sol, Rosé, Café, Claro e Papel) e 22 cores de destaque
+  predefinidas (264 combinações), com seletor de cor próprio e cores de terminal
+  personalizadas por host.
+- Gravação de sessão em `.txt`, com botão liga/desliga por painel; o arquivo tem
+  cabeçalho e rodapé (host, protocolo, início, duração e motivo do encerramento)
+  e as sequências ANSI são removidas.
+- Busca no terminal (`Ctrl+Shift+F`), menu do clique direito e, no macOS, menu
+  do app com Sair e Fechar janela.
 
 ## Atalhos
 
@@ -102,74 +93,87 @@ configurações ficam nessa pasta. Para migrar o app, copie o executável e a pa
 | Clique direito | Colar no terminal |
 | Shift/Ctrl + clique direito | Menu do terminal |
 
+No macOS, os atalhos seguem o padrão do sistema: `Command+Q` encerra o app,
+`Command+W` fecha a janela e `Command+C`/`Command+V` copiam e colam nos campos
+(o menu do app fica na barra superior). Fechar a janela não encerra o app: clique
+no ícone do Dock para reabrir. No Windows e no Linux, fechar a última janela
+encerra o app.
+
 ## Onde ficam os dados
 
 | Modo | Local |
 | --- | --- |
-| Portátil | `AvelogData` ao lado do executável |
+| Portátil | `AvelogData` ao lado do executável (no `.app`, em `Contents/MacOS`) |
 | Desenvolvimento | `.dev-data` na raiz do projeto |
-| Fallback | pasta `userData` do Electron |
+| `AVELOG_DATA` | a pasta indicada pela variável |
 
-Os logs de sessão são salvos no local escolhido no diálogo de gravação. O
-diálogo abre por padrão na pasta Documentos.
+Os logs de sessão são salvos no local escolhido no diálogo de gravação, que abre
+por padrão na pasta Documentos.
 
 ## Desenvolvimento
 
 ### Requisitos
 
-- Windows 11
-- [Node.js](https://nodejs.org/) 22 ou superior
-- npm
+- [Rust](https://rustup.rs/) estável (edition 2024).
+- No Linux: `libxkbcommon-dev`, `libwayland-dev`, `libx11-dev`, `libxcb1-dev`,
+  `libasound2-dev`, `libfontconfig1-dev`, `libssl-dev` e `pkg-config`.
+- No Windows: Windows SDK (o `fxc.exe` compila os shaders do GPUI).
+- No macOS: Xcode Command Line Tools (para `codesign` no empacotamento).
 
-```powershell
-npm ci
-npm run dev
+```bash
+git clone https://github.com/avavelar/Avelog.git
+cd Avelog
+cargo run                                   # abre o app
+cargo run -- demo@127.0.0.1:2222             # já conecta (senha em AVELOG_PASSWORD)
+cargo run -- --telnet 127.0.0.1:2323         # Telnet
 ```
 
 ### Scripts
 
 | Comando | Descrição |
 | --- | --- |
-| `npm run dev` | Inicia o app em modo de desenvolvimento |
-| `npm run typecheck` | Verifica os tipos do processo principal e do renderer |
-| `npm run build` | Compila main, preload e renderer |
-| `npm run check` | Executa `typecheck` e `build` em sequência |
-| `npm run start` | Executa a compilação local |
-| `npm run dist` | Gera o `.exe` e o `.zip` portáteis em `release/` |
-| `npm run dist:portable` | Gera apenas o executável portátil |
-| `npm run dist:zip` | Gera apenas o zip portátil |
+| `cargo run` | Abre o app em modo de desenvolvimento |
+| `cargo build` | Compila em modo debug |
+| `cargo build --release` | Compila otimizado (LTO; ~3,5 min) |
+| `cargo fmt` | Formata o código |
+| `cargo clippy --all-targets` | Executa o lint |
+| `cargo run --bin test-server` | Sobe o SSH em `127.0.0.1:2222` (`demo`/`demo123`) e o Telnet em `127.0.0.1:2323` |
+| `cargo run --bin smoke` | Testa as conexões e imprime o cofre |
+| `cargo run --bin smoke -- store` | Mostra o que foi lido de `state.json` |
+| `cargo run --bin smoke -- seed` | Grava dois hosts de teste no cofre |
+| `scripts/build-macos.sh` | Gera `release/Avelog.app` |
+| `scripts/build-linux.sh` | Gera `release/Avelog.AppDir` (+ AppImage, se houver `appimagetool`) |
+| `scripts/build-windows.ps1` | Gera `release/Avelog-<versão>-portatil.exe` (+ `.zip`) |
 
-`npm run dist` gera os artefatos em `release/`, que não é versionado. O `.exe`
-usa armazenamento sem compressão para iniciar mais rápido; o `.zip` usa
-compressão normal para ficar menor.
+As variáveis de ambiente do app: `AVELOG_DATA` (pasta de dados), `AVELOG_DEBUG`
+(diagnóstico), `AVELOG_DEBUG_SSH` (diagnóstico do SSH), `AVELOG_MEM` (medição de
+memória), `AVELOG_TEST_UI` (roteiro de interface) e `AVELOG_NATIVE_CPU=1` nos
+scripts de empacotamento (compila só para este processador).
 
 ### Estrutura
 
 | Pasta | Conteúdo |
 | --- | --- |
-| `src/main` | Processo principal do Electron: SSH, Telnet, armazenamento e IPC |
-| `src/preload` | Ponte segura entre o processo principal e a interface |
-| `src/renderer` | Interface React, terminal xterm.js e estilos |
-| `src/shared` | Tipos e contratos de IPC compartilhados |
-| `scripts` | Geração de ícone, servidores de teste e automação via CDP |
+| `src` | Código do app: janela, temas, cofre, SSH/Telnet, terminal e interface |
+| `src/bin` | `smoke` (testes das conexões e do cofre) e `test-server` (SSH e Telnet de teste) |
+| `assets` | Ícones SVG e logo |
+| `scripts` | Empacotamento portátil (`.app`, AppImage, `.exe`) |
+| `build` | Ícones do pacote (`icon.icns`, `icon.png`, `icon.ico`) |
+| `vendor` | Correções locais de duas crates (veja abaixo) |
+| `docs` | [A porta nativa](docs/porta-nativa.md): estado, animações e medidas |
 
-### Servidores de teste
-
-`scripts/test-servers.mjs` sobe um SSH em `127.0.0.1:2222` (`demo` / `demo123`)
-e um Telnet em `127.0.0.1:2323`:
-
-```powershell
-node scripts/test-servers.mjs
-```
-
-### Automação de testes
-
-`scripts/cdp.mjs` conecta ao app via Chrome DevTools Protocol (porta 9222, ou
-`CDP_PORT`). Ações disponíveis: `eval`, `shot`, `reload`, `type`, `keyimport`.
+O `Cargo.toml` fixa a última versão de cada crate. Duas delas ainda têm código
+que uma versão futura do Rust vai rejeitar: `block` (um `static` de tipo
+inabitado) e `proc-macro-error2` (o `pub use proc_macro`), que chegam pelo
+`gpui`. As cópias em `vendor/` corrigem só isso: `vendor/block` troca o `static`
+por um tipo habitado e `vendor/stacksafe-macro` reescreve o `#[stacksafe]` sem o
+`proc-macro-error2`, que sai da árvore de dependências. `Cargo.lock` é
+versionado.
 
 ## Segurança
 
-- Senhas e chaves privadas são criptografadas com DPAPI antes de serem gravadas.
+- Senhas e chaves privadas são criptografadas com AES-256-GCM antes de serem
+  gravadas.
 - Chaves sem passphrase de `~/.ssh` são copiadas automaticamente para o cofre
   criptografado. Os arquivos originais não são alterados e nenhuma chave é
   enviada para fora do computador.

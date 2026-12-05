@@ -16,9 +16,10 @@ Closes #
 
 ## Checklist
 
-- [ ] `npm run typecheck` passa.
-- [ ] `npm run build` passa.
-- [ ] Testei a mudança no Windows 11.
+- [ ] `cargo fmt --check` passa.
+- [ ] `cargo clippy --all-targets` passa.
+- [ ] `cargo build --release` passa.
+- [ ] Testei a mudança no meu sistema (macOS, Windows ou Linux).
 - [ ] Mudanças visuais incluem capturas de tela.
 - [ ] Atualizei o `CHANGELOG.md` quando necessário.
-- [ ] Não incluí senhas, chaves, endereços reais ou outros dados sensíveis.
+- [ ] Não incluí senhas, chaves, endereços reais ou artefatos de `release/`.

@@ -1,7 +1,7 @@
 version: 2
 
 updates:
-  - package-ecosystem: npm
+  - package-ecosystem: cargo
     directory: '/'
     schedule:
       interval: weekly
@@ -10,12 +10,7 @@ updates:
       timezone: America/Sao_Paulo
     open-pull-requests-limit: 5
     groups:
-      production-patch:
-        dependency-type: production
-        update-types:
-          - patch
-      development-minor:
-        dependency-type: development
+      cargo:
         update-types:
           - minor
           - patch
