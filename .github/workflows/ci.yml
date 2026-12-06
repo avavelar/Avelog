@@ -17,26 +17,31 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  validate:
-    name: Typecheck e build
-    runs-on: windows-latest
-    timeout-minutes: 20
+  validar:
+    name: Formatação, lint e compilação
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
 
     steps:
       - name: Checkout
         uses: actions/checkout@v7
 
-      - name: Configurar Node.js
-        uses: actions/setup-node@v7
+      - name: Instalar Rust
+        uses: dtolnay/rust-toolchain@stable
         with:
-          node-version: 24
-          cache: npm
+          components: rustfmt, clippy
 
-      - name: Instalar dependências
-        run: npm ci
+      - name: Dependências do Linux
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libxkbcommon-dev libwayland-dev libx11-dev libxcb1-dev \
+            libasound2-dev libfontconfig1-dev libssl-dev pkg-config
 
-      - name: Verificar tipos
-        run: npm run typecheck
+      - name: Verificar formatação
+        run: cargo fmt --check
+
+      - name: Lint
+        run: cargo clippy --all-targets
 
       - name: Compilar
-        run: npm run build
+        run: cargo build --locked

@@ -1,0 +1,22 @@
+# Cópia de stacksafe-macro 0.1.4 com o `#[proc_macro_error]` do
+# proc-macro-error2 (2.0.1, última versão) trocado por erros do próprio syn —
+# o proc-macro-error2 tem código que o Rust vai rejeitar (rust#127909).
+[package]
+name = "stacksafe-macro"
+version = "0.1.4"
+edition = "2021"
+rust-version = "1.80.0"
+
+description = "Procedural macro implementation for the stacksafe crate."
+documentation = "https://docs.rs/stacksafe-macro"
+keywords = ["recursion", "recursive", "stacker", "stack", "overflow"]
+categories = ["memory-management", "rust-patterns"]
+license = "Apache-2.0"
+repository = "https://github.com/fast/stacksafe"
+
+[lib]
+proc-macro = true
+
+[dependencies]
+quote = "1"
+syn = { version = "2", features = ["full"] }

@@ -1,0 +1,12 @@
+# Cópia de block 0.1.6 (última versão publicada) com uma correção: o `static`
+# `_NSConcreteStackBlock` tinha tipo inabitado, que o Rust vai rejeitar
+# (rust#74840). Nada mais foi alterado; os testes da crate não vieram.
+[package]
+name = "block"
+version = "0.1.6"
+authors = ["Steven Sheldon"]
+
+description = "Rust interface for Apple's C language extension of blocks."
+keywords = ["blocks", "osx", "ios", "objective-c"]
+repository = "http://github.com/SSheldon/rust-block"
+license = "MIT"

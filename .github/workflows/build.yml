@@ -1,0 +1,64 @@
+name: Build
+
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - "src/**"
+      - "assets/**"
+      - "Cargo.toml"
+      - "Cargo.lock"
+      - "scripts/**"
+      - ".github/workflows/build.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: build-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    name: ${{ matrix.name }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: windows-latest
+            name: Windows
+            script: pwsh -File scripts/build-windows.ps1
+          - os: ubuntu-latest
+            name: Linux
+            script: bash scripts/build-linux.sh
+          - os: macos-latest
+            name: macOS
+            script: bash scripts/build-macos.sh
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 60
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Instalar Rust
+        uses: dtolnay/rust-toolchain@stable
+
+      - name: Dependências do Linux
+        if: matrix.name == 'Linux'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libxkbcommon-dev libwayland-dev libx11-dev libxcb1-dev \
+            libasound2-dev libfontconfig1-dev libssl-dev pkg-config
+
+      - name: Compilar e empacotar
+        run: ${{ matrix.script }}
+
+      - name: Salvar artefatos
+        uses: actions/upload-artifact@v4
+        with:
+          name: avelog-${{ matrix.name }}
+          path: release/**
+          if-no-files-found: error

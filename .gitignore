@@ -1,7 +1,7 @@
-node_modules/
-out/
-release/
-.tools/
+# Build e artefatos
+/target
+/release
+/.cargo
 .dev-data/
 *.log
 
@@ -17,8 +17,4 @@ desktop.ini
 .env.*
 !.env.example
 coverage/
-*.tsbuildinfo
-
-# Arquivos locais de build e testes
-dist/
 *.local
