@@ -7,6 +7,13 @@ e o projeto usa [Versionamento Semântico](https://semver.org/lang/pt-BR/).
 
 ## [Não lançado]
 
+## [1.2.3] - 2026-12-07
+
+### Alterado
+
+- Dependências atualizadas: Electron 45.6.1, Vite 8.4.1,
+  `@vitejs/plugin-react` 6.3.1 e `lucide-react` 1.87.0.
+
 ## [1.2.2] - 2026-12-03
 
 ### Alterado
