@@ -445,6 +445,14 @@ impl Root {
         self.dialog_target = 0.0;
     }
 
+    /// Motivo para bloquear uma gravação no cofre. Em modo somente leitura,
+    /// nada é persistido: os modais precisam avisar em vez de dizer "salvo".
+    pub(crate) fn read_only_block(&self) -> Option<String> {
+        self.store
+            .read_only_reason()
+            .map(|reason| format!("O cofre está em modo somente leitura. {reason}"))
+    }
+
     pub fn open_host_form(&mut self, host: Option<&Host>, cx: &mut Context<Self>) {
         let theme = self.theme.clone();
         let host = host.cloned();
@@ -1201,6 +1209,11 @@ impl Root {
                     true,
                 )
                 .on_click(cx.listener(|root, _event, _window, cx| {
+                    if let Some(message) = root.read_only_block() {
+                        root.toast("error", "Cofre em modo somente leitura", Some(message));
+                        cx.notify();
+                        return;
+                    }
                     let Some(Dialog::Host(form)) = root.dialog.take() else {
                         return;
                     };
@@ -1261,6 +1274,9 @@ impl Root {
     }
 
     fn save_host_form(&mut self, cx: &mut Context<Self>) {
+        if let Some(message) = self.read_only_block() {
+            return self.host_error(cx, &message);
+        }
         let Some(Dialog::Host(form)) = &self.dialog else {
             return;
         };
@@ -1313,15 +1329,15 @@ impl Root {
         host.updated_at = store::now_ms();
         let id = host.id.clone();
         let name = host.label.clone();
-        self.store.upsert_host(host);
-        self.store.set_secret(
-            &format!("host:{id}"),
-            if password.is_empty() {
-                None
-            } else {
-                Some(password)
-            },
-        );
+        // O `state.json` é o marcador de commit: ao salvar uma senha, grave
+        // primeiro o segredo; ao removê-la, atualize o estado primeiro.
+        if password.is_empty() {
+            self.store.upsert_host(host);
+            self.store.set_secret(&format!("host:{id}"), None);
+        } else {
+            self.store.set_secret(&format!("host:{id}"), Some(password));
+            self.store.upsert_host(host);
+        }
         self.dialog = None;
         self.dialog_target = 0.0;
         self.toast(
@@ -1848,6 +1864,15 @@ impl Root {
                             .child(icon(ic::TRASH_2, 13.0, theme.danger))
                             .state(ElementId::Name(format!("key-del-{id}").into()))
                             .on_click(cx.listener(move |root, _event, _window, cx| {
+                                if let Some(message) = root.read_only_block() {
+                                    root.toast(
+                                        "error",
+                                        "Cofre em modo somente leitura",
+                                        Some(message),
+                                    );
+                                    cx.notify();
+                                    return;
+                                }
                                 root.store.remove_key(&id);
                                 root.toast("success", "Chave excluída", Some(name.clone()));
                                 cx.notify();
@@ -1942,6 +1967,9 @@ impl Root {
     }
 
     fn save_key_form(&mut self, cx: &mut Context<Self>) {
+        if let Some(message) = self.read_only_block() {
+            return self.key_error(cx, &message);
+        }
         let Some(Dialog::KeyForm(form)) = &self.dialog else {
             return;
         };
@@ -1951,16 +1979,27 @@ impl Root {
         if name.is_empty() {
             return self.key_error(cx, "Informe um nome para a chave.");
         }
-        let key = match russh::keys::PrivateKey::from_openssh(&contents) {
+        let passphrase_opt = if passphrase.is_empty() {
+            None
+        } else {
+            Some(passphrase.as_str())
+        };
+        let key = match russh::keys::decode_secret_key(&contents, passphrase_opt) {
             Ok(key) => key,
-            Err(_) => return self.key_error(cx, "Chave privada inválida (OpenSSH)."),
+            Err(_) if passphrase.is_empty() => {
+                return self.key_error(cx, "Chave privada inválida ou protegida por passphrase.");
+            }
+            Err(_) => {
+                return self.key_error(cx, "Chave privada inválida ou passphrase incorreta.");
+            }
         };
         let id = store::new_id();
         let info = SshKeyInfo {
             id: id.clone(),
             name: name.clone(),
             key_type: key.algorithm().to_string(),
-            has_passphrase: !passphrase.is_empty() || key.is_encrypted(),
+            has_passphrase: !passphrase.is_empty(),
+            hash: Some(store::key_hash(&contents)),
             created_at: store::now_ms(),
         };
         self.store.state.keys.push(info);
@@ -2113,6 +2152,15 @@ impl Root {
                             .child(icon(ic::TRASH_2, 13.0, theme.danger))
                             .state(ElementId::Name(format!("snippet-del-{id_del}").into()))
                             .on_click(cx.listener(move |root, _event, _window, cx| {
+                                if let Some(message) = root.read_only_block() {
+                                    root.toast(
+                                        "error",
+                                        "Cofre em modo somente leitura",
+                                        Some(message),
+                                    );
+                                    cx.notify();
+                                    return;
+                                }
                                 root.store.remove_snippet(&id_del);
                                 cx.notify();
                             })),
@@ -2208,6 +2256,11 @@ impl Root {
     }
 
     fn save_snippet_form(&mut self, cx: &mut Context<Self>) {
+        if let Some(message) = self.read_only_block() {
+            self.toast("error", "Cofre em modo somente leitura", Some(message));
+            cx.notify();
+            return;
+        }
         let Some(Dialog::SnippetForm(form)) = &self.dialog else {
             return;
         };
@@ -2309,6 +2362,11 @@ impl Root {
     }
 
     fn save_group_form(&mut self, cx: &mut Context<Self>) {
+        if let Some(message) = self.read_only_block() {
+            self.toast("error", "Cofre em modo somente leitura", Some(message));
+            cx.notify();
+            return;
+        }
         let Some(Dialog::Group(form)) = &self.dialog else {
             return;
         };

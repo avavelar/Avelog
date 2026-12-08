@@ -20,8 +20,12 @@ fn run(protocol: &str, port: u16, username: &str, password: Option<&str>) -> Str
         address: "127.0.0.1".into(),
         port,
         username: username.into(),
+        auth_method: "auto".into(),
         password: password.map(|value| value.to_string()),
         key: None,
+        key_passphrase: None,
+        auto_keys: Vec::new(),
+        use_agent: false,
         known_fingerprint: None,
         host_id: None,
     };

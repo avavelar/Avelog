@@ -5,6 +5,12 @@ use std::net::TcpStream;
 use std::sync::mpsc::{self, Receiver, Sender};
 use std::time::Duration;
 
+use russh::client::KeyboardInteractiveAuthResponse;
+use russh::keys::HashAlg;
+use russh::keys::PrivateKeyWithHashAlg;
+use russh::keys::agent::AgentIdentity;
+use russh::keys::agent::client::{AgentClient, AgentStream};
+
 #[derive(Debug)]
 pub enum Command {
     Write(Vec<u8>),
@@ -39,8 +45,14 @@ pub struct ConnectRequest {
     pub address: String,
     pub port: u16,
     pub username: String,
+    pub auth_method: String,
     pub password: Option<String>,
     pub key: Option<String>,
+    pub key_passphrase: Option<String>,
+    /// Todas as chaves salvas, tentadas em sequência quando o método é
+    /// `auto` (ou `password` sem senha), como no app original.
+    pub auto_keys: Vec<(String, Option<String>)>,
+    pub use_agent: bool,
     pub known_fingerprint: Option<String>,
     pub host_id: Option<String>,
 }
@@ -166,35 +178,75 @@ async fn ssh(request: ConnectRequest, events: Sender<Event>, commands: Receiver<
         request.username.clone()
     };
 
+    let automatic = match request.auth_method.as_str() {
+        "password" => request.password.is_none(),
+        "key" | "agent" => false,
+        _ => true,
+    };
+
     let mut authenticated = false;
-    if let Some(password) = &request.password {
-        match session
-            .authenticate_password(user.clone(), password.clone())
-            .await
-        {
-            Ok(result) => authenticated = result.success(),
-            Err(error) => {
-                let _ = events.send(Event::Status("error", Some(format!("{error}"))));
+    if automatic {
+        // Mesma ordem do app 1.x: `none`, senha, keyboard-interactive, todas
+        // as chaves salvas e, por fim, o agente SSH.
+        authenticated = try_none(&mut session, &user).await;
+        if !authenticated && let Some(password) = request.password.as_deref() {
+            authenticated = try_password(&mut session, &user, password).await;
+            if !authenticated {
+                authenticated = try_keyboard_interactive(&mut session, &user, password).await;
             }
         }
-    }
-    if !authenticated {
-        if let Some(contents) = &request.key {
-            if let Ok(key) = russh::keys::PrivateKey::from_openssh(contents) {
-                let key = russh::keys::PrivateKeyWithHashAlg::new(
-                    std::sync::Arc::new(key),
-                    Some(russh::keys::HashAlg::Sha256),
-                );
-                if let Ok(result) = session.authenticate_publickey(user.clone(), key).await {
-                    authenticated = result.success();
+        if !authenticated {
+            let hash_alg = rsa_hash(&session).await;
+            for (contents, passphrase) in &request.auto_keys {
+                if try_key(
+                    &mut session,
+                    &user,
+                    contents,
+                    passphrase.as_deref(),
+                    hash_alg,
+                )
+                .await
+                {
+                    authenticated = true;
+                    break;
                 }
             }
         }
+        if !authenticated && request.use_agent {
+            let hash_alg = rsa_hash(&session).await;
+            authenticated = try_agent(&mut session, &user, hash_alg).await;
+        }
+    } else if request.auth_method == "password" {
+        if let Some(password) = request.password.as_deref() {
+            authenticated = try_password(&mut session, &user, password).await;
+            if !authenticated {
+                authenticated = try_keyboard_interactive(&mut session, &user, password).await;
+            }
+        }
+    } else if request.auth_method == "key" {
+        if let Some(contents) = request.key.as_deref() {
+            let hash_alg = rsa_hash(&session).await;
+            authenticated = try_key(
+                &mut session,
+                &user,
+                contents,
+                request.key_passphrase.as_deref(),
+                hash_alg,
+            )
+            .await;
+        }
+    } else if request.auth_method == "agent" {
+        let hash_alg = rsa_hash(&session).await;
+        authenticated = try_agent(&mut session, &user, hash_alg).await;
     }
+
     if !authenticated {
         let _ = events.send(Event::Status(
             "error",
-            Some("Não foi possível autenticar. Confira o usuário, a senha ou a chave.".into()),
+            Some(
+                "Não foi possível autenticar. Confira o usuário, a senha, a chave ou o agente SSH."
+                    .into(),
+            ),
         ));
         return;
     }
@@ -252,6 +304,148 @@ async fn ssh(request: ConnectRequest, events: Sender<Event>, commands: Receiver<
             Err(_) => {}
         }
     }
+}
+
+async fn try_none(session: &mut russh::client::Handle<Handler>, user: &str) -> bool {
+    matches!(
+        session.authenticate_none(user.to_string()).await,
+        Ok(result) if result.success()
+    )
+}
+
+/// Consulta o melhor hash RSA do servidor, como o ssh2 faz ao negociar.
+/// A consulta espera no máximo 1s pela extensão `server-sig-algs`; por isso
+/// só é feita quando há chave/agente para tentar.
+async fn rsa_hash(session: &russh::client::Handle<Handler>) -> Option<HashAlg> {
+    match session.best_supported_rsa_hash().await {
+        Ok(Some(hash)) => hash,
+        _ => Some(HashAlg::Sha256),
+    }
+}
+
+async fn try_password(
+    session: &mut russh::client::Handle<Handler>,
+    user: &str,
+    password: &str,
+) -> bool {
+    matches!(
+        session
+            .authenticate_password(user.to_string(), password.to_string())
+            .await,
+        Ok(result) if result.success()
+    )
+}
+
+async fn try_keyboard_interactive(
+    session: &mut russh::client::Handle<Handler>,
+    user: &str,
+    password: &str,
+) -> bool {
+    let mut response = match session
+        .authenticate_keyboard_interactive_start(user.to_string(), None)
+        .await
+    {
+        Ok(response) => response,
+        Err(_) => return false,
+    };
+    for _ in 0..3 {
+        match response {
+            KeyboardInteractiveAuthResponse::Success => return true,
+            KeyboardInteractiveAuthResponse::Failure { .. } => return false,
+            KeyboardInteractiveAuthResponse::InfoRequest { prompts, .. } => {
+                let answers = prompts.iter().map(|_| password.to_string()).collect();
+                response = match session
+                    .authenticate_keyboard_interactive_respond(answers)
+                    .await
+                {
+                    Ok(response) => response,
+                    Err(_) => return false,
+                };
+            }
+        }
+    }
+    false
+}
+
+async fn try_key(
+    session: &mut russh::client::Handle<Handler>,
+    user: &str,
+    contents: &str,
+    passphrase: Option<&str>,
+    hash_alg: Option<HashAlg>,
+) -> bool {
+    let Ok(key) = russh::keys::decode_secret_key(contents, passphrase) else {
+        return false;
+    };
+    let key = PrivateKeyWithHashAlg::new(std::sync::Arc::new(key), hash_alg);
+    matches!(
+        session.authenticate_publickey(user.to_string(), key).await,
+        Ok(result) if result.success()
+    )
+}
+
+async fn connect_agent() -> Option<AgentClient<Box<dyn AgentStream + Send + Unpin>>> {
+    #[cfg(unix)]
+    {
+        AgentClient::connect_env()
+            .await
+            .ok()
+            .map(|client| client.dynamic())
+    }
+    #[cfg(windows)]
+    {
+        let path = std::env::var("SSH_AUTH_SOCK")
+            .unwrap_or_else(|_| r"\\.\pipe\openssh-ssh-agent".to_string());
+        AgentClient::connect_named_pipe(path)
+            .await
+            .ok()
+            .map(|client| client.dynamic())
+    }
+    #[cfg(not(any(unix, windows)))]
+    {
+        None
+    }
+}
+
+async fn try_agent(
+    session: &mut russh::client::Handle<Handler>,
+    user: &str,
+    hash_alg: Option<HashAlg>,
+) -> bool {
+    let Some(mut agent) = connect_agent().await else {
+        return false;
+    };
+    if let Some(binding) = session.agent_session_binding() {
+        let _ = agent.bind_session(binding, false).await;
+    }
+    let Ok(identities) = agent.request_identities().await else {
+        return false;
+    };
+    for identity in identities {
+        let result = match identity {
+            AgentIdentity::PublicKey { key, .. } => {
+                session
+                    .authenticate_publickey_with(user.to_string(), key, hash_alg, &mut agent)
+                    .await
+            }
+            AgentIdentity::Certificate { certificate, .. } => {
+                session
+                    .authenticate_certificate_with(
+                        user.to_string(),
+                        certificate,
+                        hash_alg,
+                        &mut agent,
+                    )
+                    .await
+            }
+        };
+        match result {
+            Ok(result) if result.success() => return true,
+            Ok(_) => {}
+            Err(_) => return false,
+        }
+    }
+    false
 }
 
 fn telnet(request: ConnectRequest, events: Sender<Event>, commands: Receiver<Command>) {

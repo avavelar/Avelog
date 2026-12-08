@@ -4,9 +4,11 @@ on:
   push:
     branches:
       - main
+      - rust-port
   pull_request:
     branches:
       - main
+      - rust-port
   schedule:
     - cron: '23 3 * * 1'
 

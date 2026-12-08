@@ -1,8 +1,8 @@
 [package]
 name = "avelog"
-version = "1.2.2"
+version = "2.0.0-beta.1"
 edition = "2024"
-description = "Avelog — terminal SSH e Telnet nativo"
+description = "Avelog — terminal SSH e Telnet nativo (trilha 2.x experimental)"
 license = "MIT"
 
 [dependencies]
@@ -14,7 +14,14 @@ rand = "0.10"
 russh = "0.66.0"
 serde = { version = "1", features = ["derive"] }
 serde_json = "1"
+sha2 = "0.10"
 tokio = { version = "1", features = ["rt", "net", "time", "macros", "sync", "io-util"] }
+
+[target.'cfg(windows)'.dependencies]
+windows-sys = { version = "0.61", features = ["Win32_Foundation", "Win32_Security_Cryptography"] }
+
+[dev-dependencies]
+tempfile = "3"
 
 [patch.crates-io]
 # `block` (via cocoa/metal/core-video do gpui) e `stacksafe-macro` (via

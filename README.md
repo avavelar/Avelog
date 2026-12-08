@@ -1,114 +1,120 @@
-# Avelog
+# Avelog 2.x (beta) — trilha nativa experimental
 
-[![CI](https://github.com/avavelar/Avelog/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/avavelar/Avelog/actions/workflows/ci.yml)
-[![CodeQL](https://github.com/avavelar/Avelog/actions/workflows/codeql.yml/badge.svg?branch=main)](https://github.com/avavelar/Avelog/actions/workflows/codeql.yml)
-[![Release](https://img.shields.io/github/v/release/avavelar/Avelog?sort=semver)](https://github.com/avavelar/Avelog/releases/latest)
-[![Licença](https://img.shields.io/github/license/avavelar/Avelog)](LICENSE)
+[![CI](https://github.com/avavelar/Avelog/actions/workflows/ci.yml/badge.svg?branch=rust-port)](https://github.com/avavelar/Avelog/actions/workflows/ci.yml)
+[![CodeQL](https://github.com/avavelar/Avelog/actions/workflows/codeql.yml/badge.svg?branch=rust-port)](https://github.com/avavelar/Avelog/actions/workflows/codeql.yml)
 
-Terminal SSH e Telnet portátil, com interface em português. Um binário nativo em
-Rust + GPUI, sem Electron nem navegador: o terminal usa o mesmo motor do
-Alacritty/Zed e o SSH usa o `russh`. Funciona em macOS, Windows e Linux.
+> **Experimental.** A versão estável continua sendo o **Avelog 1.x**, em
+> Electron, na branch `main`. Esta branch (`rust-port`) contém o porte nativo em
+> Rust + GPUI rumo ao `2.0.0`. Ele não substitui a versão estável até que os
+> critérios da [issue #7](https://github.com/avavelar/Avelog/issues/7) sejam
+> cumpridos.
 
-## Baixar
+Terminal SSH e Telnet com interface em português. Um único binário nativo, sem
+Electron nem navegador: o terminal usa o mesmo motor do Alacritty/Zed e o SSH
+usa o `russh`. Funciona em Windows, macOS e Linux.
 
-Baixe a versão mais recente na página de
-[Releases](https://github.com/avavelar/Avelog/releases/latest):
+## Status
 
-- `Avelog-<versão>-macos-<arch>.zip` — o `Avelog.app` (Apple Silicon),
-  assinado ad-hoc.
-- `Avelog-<versão>-<arch>.AppImage` — Linux (x86_64).
-- `Avelog-<versão>-portatil.exe` e o `.zip` — Windows 11, sem instalação.
-- `SHA256SUMS.txt` — confira a integridade dos arquivos:
+- Versão atual da trilha: `2.0.0-beta.1`.
+- A beta é publicada como **pré-release**, separada do Avelog 1.x.
+- O foco desta fase é paridade funcional e migração segura. Mudanças de schema e
+  de interface ainda podem acontecer entre betas.
+- Relate problemas da trilha na
+  [issue #7](https://github.com/avavelar/Avelog/issues/7), sem dados sensíveis.
 
-```bash
-sha256sum -c SHA256SUMS.txt
-```
+## Baixar e testar
+
+Baixe o artefato beta na página de
+[Releases](https://github.com/avavelar/Avelog/releases). Os nomes seguem o
+padrão:
+
+- `Avelog-2.0.0-beta.N-portatil.exe` e o `.zip` — Windows 11, sem instalação.
+- `Avelog-2.0.0-beta.N-<arch>.AppImage` — Linux (x86_64).
+- `Avelog-2.0.0-beta.N-macos-<arch>.zip` — o `Avelog.app` (assinado ad-hoc).
+- `SHA256SUMS.txt` — confira a integridade com `sha256sum -c SHA256SUMS.txt`.
 
 Nenhum arquivo tem assinatura de distribuição. No Windows, se o SmartScreen
 avisar, clique em "Mais informações" e depois em "Executar assim mesmo". No
 macOS, na primeira abertura use o botão direito → **Abrir** (ou rode
 `xattr -d com.apple.quarantine Avelog.app`).
 
-## Como usar
+A versão estável 1.x continua disponível na mesma página de releases, com os
+artefatos sem o sufixo `beta`.
 
-O app não precisa de instalação e guarda tudo em `AvelogData`, ao lado do
-executável:
+## Dados e migração
 
-- Windows e Linux: a pasta fica ao lado do `.exe`/AppImage.
-- macOS: como o executável fica dentro do `Avelog.app` (`Contents/MacOS`), a
-  pasta é criada ali; mantenha o app e os dados juntos ao atualizar. Para
-  guardar os dados fora do pacote, rode o executável com
-  `AVELOG_DATA="$HOME/Library/Application Support/Avelog"`.
-
-Na primeira execução o app cria a pasta. Hosts, grupos, chaves, snippets e
-configurações ficam ali; para migrar o app, copie o executável e a pasta
-`AvelogData` juntos. `AVELOG_DATA=/caminho` troca a pasta de dados.
-
-## Recursos
-
-- Conexões SSH e Telnet, com autenticação automática por chaves salvas, pelo
-  agente SSH ou com a senha pedida na conexão.
-- Chaves sem passphrase de `~/.ssh` são importadas automaticamente ao iniciar;
-  o gerenciamento manual continua em **Chaves SSH**.
-- A senha pode ser salva no cadastro do host e fica criptografada no cofre local
-  (AES-256-GCM; a chave fica em `vault.key`, com permissão 0600).
-- Verificação de chave de host (TOFU) com o fingerprint SHA-256; se a chave
-  mudar, o app bloqueia a conexão e pede confirmação.
-- Abas, painéis divididos e reconexão por painel. Arraste uma aba na barra para
-  reordená-la e arraste até a área do terminal para dividir a tela
-  (esquerda/direita ou topo/baixo). Os botões de dividir criam árvores
-  aninhadas, sem limite de painéis; arraste o cabeçalho de um painel para
-  reorganizar, juntar painéis ou soltar na barra de abas e desfazer a divisão.
-- Barra superior com logo, abas e ações; o terminal da sessão ativa recebe o foco
-  do teclado ao conectar ou trocar de aba. Barra lateral recolhível.
-- Cofre de hosts com grupos, favoritos, tags e busca (`Ctrl K`), snippets
-  reutilizáveis e conexão rápida sem salvar.
-- Doze temas (Escuro, Meia-noite, Grafite, Grafite claro, Oceano, Floresta,
-  Nebulosa, Pôr do sol, Rosé, Café, Claro e Papel) e 22 cores de destaque
-  predefinidas (264 combinações), com seletor de cor próprio e cores de terminal
-  personalizadas por host.
-- Gravação de sessão em `.txt`, com botão liga/desliga por painel; o arquivo tem
-  cabeçalho e rodapé (host, protocolo, início, duração e motivo do encerramento)
-  e as sequências ANSI são removidas.
-- Busca no terminal (`Ctrl+Shift+F`), menu do clique direito e, no macOS, menu
-  do app com Sair e Fechar janela.
-
-## Atalhos
-
-| Atalho | Ação |
-| --- | --- |
-| `Ctrl+T` | Escolher host salvo ou nova conexão |
-| `Ctrl+Shift+N` | Cadastrar novo host |
-| `Ctrl+Shift+W` | Fechar aba |
-| `Ctrl+Shift+L` | Iniciar/parar gravação |
-| `Ctrl+Shift+F` | Buscar no terminal |
-| `Ctrl+Shift+B` | Mostrar/ocultar barra lateral |
-| `Ctrl+K` | Mostrar a barra lateral e buscar hosts |
-| `Ctrl+,` | Configurações |
-| `Ctrl+Tab` | Próxima aba |
-| `Ctrl+1..9` | Ir para a aba correspondente |
-| Arrastar aba na barra | Reordenar abas, sem criar sessões |
-| Arrastar aba para o terminal | Dividir a tela, sem criar sessões |
-| Arrastar cabeçalho do painel | Reorganizar, juntar painéis ou criar nova aba |
-| Clique direito | Colar no terminal |
-| Shift/Ctrl + clique direito | Menu do terminal |
-
-No macOS, os atalhos seguem o padrão do sistema: `Command+Q` encerra o app,
-`Command+W` fecha a janela e `Command+C`/`Command+V` copiam e colam nos campos
-(o menu do app fica na barra superior). Fechar a janela não encerra o app: clique
-no ícone do Dock para reabrir. No Windows e no Linux, fechar a última janela
-encerra o app.
-
-## Onde ficam os dados
+A trilha 2.x usa uma pasta própria para não abrir o cofre de produção do 1.x por
+engano:
 
 | Modo | Local |
 | --- | --- |
-| Portátil | `AvelogData` ao lado do executável (no `.app`, em `Contents/MacOS`) |
+| Windows portátil | `AvelogData-beta` ao lado do executável |
+| Linux AppImage | `AvelogData-beta` ao lado do `.AppImage` |
+| Linux (outros binários) | `~/.local/share/AvelogData-beta` |
+| macOS | `~/Library/Application Support/AvelogData-beta` |
 | Desenvolvimento | `.dev-data` na raiz do projeto |
 | `AVELOG_DATA` | a pasta indicada pela variável |
 
-Os logs de sessão são salvos no local escolhido no diálogo de gravação, que abre
-por padrão na pasta Documentos.
+### Migrar do Avelog 1.x
+
+A migração automática lê o formato real do Electron (`avelog-data.json` e
+`Local State`) e está disponível **apenas no Windows**, porque os segredos do
+1.x são protegidos por DPAPI. O caminho recomendado, que não altera a pasta de
+produção:
+
+1. Feche o Avelog 1.x.
+2. Copie `avelog-data.json` e `Local State` de `AvelogData` para
+   `AvelogData-beta` (ao lado do executável beta).
+3. Abra a beta. Na primeira execução ela cria um backup datado
+   (`migration-backup-AAAA-MM-DD-HHMMSS/`) e grava `state.json`, `secrets.enc`
+   e `vault.key` na pasta beta.
+
+Alternativa consciente: aponte `AVELOG_DATA` para a pasta de produção e defina
+`AVELOG_ALLOW_PRODUCTION=1`. Sem essa confirmação, a beta recusa abrir
+`AvelogData` e usa `AvelogData-beta`. A migração mantém `avelog-data.json` e
+`Local State` intactos, então o 1.x continua funcionando; as alterações feitas
+em uma versão não são sincronizadas com a outra.
+
+Se algo falhar na leitura ou na descriptografia, a beta abre em **modo somente
+leitura**, mostra o motivo e não grava nada por cima dos arquivos originais. Em
+macOS e Linux, recadastre os hosts e as chaves manualmente nesta fase.
+
+### Chaves SSH
+
+Chaves privadas sem passphrase de `~/.ssh` são importadas automaticamente ao
+iniciar, como no 1.x. O gerenciamento manual fica em **Chaves SSH**. Chaves
+protegidas por passphrase podem ser cadastradas com a passphrase, que fica
+criptografada no cofre.
+
+## Recursos
+
+- Conexões SSH e Telnet, com a mesma ordem de autenticação automática do 1.x:
+  `none`, senha, keyboard-interactive, todas as chaves salvas e agente SSH.
+- Verificação de chave de host (TOFU) com fingerprint SHA-256; se a chave mudar,
+  a conexão é bloqueada e pede confirmação.
+- Abas, painéis divididos e reconexão por painel, reutilizando a senha digitada
+  no prompt durante a sessão (sem gravá-la no cofre).
+- Cofre de hosts com grupos, favoritos, tags e busca (`Ctrl K`), snippets
+  reutilizáveis e conexão rápida sem salvar.
+- Doze temas, 22 cores de destaque e cores de terminal personalizadas por host.
+- Gravação de sessão em `.txt`, com cabeçalho e rodapé e remoção das sequências
+  ANSI.
+- Busca no terminal (`Ctrl+Shift+F`), menu do clique direito e atalhos padrão.
+
+## Segurança do cofre
+
+- Senhas, chaves privadas e passphrases são gravadas com AES-256-GCM em
+  `secrets.enc`; a chave do cofre fica em `vault.key`, com permissão `0600` no
+  Unix e ACL restrita ao usuário no Windows.
+- A migração do 1.x cria um backup antes de gravar e nunca apaga nem modifica
+  `avelog-data.json` ou `Local State`.
+- A senha digitada no prompt vale só para a sessão; ela só é gravada se você
+  marcar a opção no cadastro do host.
+- A gravação de sessão não registra teclas digitadas diretamente; apenas o que o
+  servidor devolve (o eco remoto pode aparecer, como em qualquer terminal).
+
+Para relatar uma vulnerabilidade, siga o [SECURITY.md](SECURITY.md). Não abra
+issues públicas com dados sensíveis.
 
 ## Desenvolvimento
 
@@ -117,15 +123,17 @@ por padrão na pasta Documentos.
 - [Rust](https://rustup.rs/) estável (edition 2024).
 - No Linux: `libxkbcommon-dev`, `libwayland-dev`, `libx11-dev`, `libxcb1-dev`,
   `libasound2-dev`, `libfontconfig1-dev`, `libssl-dev` e `pkg-config`.
-- No Windows: Windows SDK (o `fxc.exe` compila os shaders do GPUI).
+- No Windows: Visual Studio Build Tools (MSVC) e Windows SDK (o `fxc.exe`
+  compila os shaders do GPUI).
 - No macOS: Xcode Command Line Tools (para `codesign` no empacotamento).
 
 ```bash
 git clone https://github.com/avavelar/Avelog.git
 cd Avelog
+git switch rust-port
 cargo run                                   # abre o app
-cargo run -- demo@127.0.0.1:2222             # já conecta (senha em AVELOG_PASSWORD)
-cargo run -- --telnet 127.0.0.1:2323         # Telnet
+cargo run -- demo@127.0.0.1:2222            # já conecta (senha em AVELOG_PASSWORD)
+cargo run -- --telnet 127.0.0.1:2323        # Telnet
 ```
 
 ### Scripts
@@ -134,9 +142,10 @@ cargo run -- --telnet 127.0.0.1:2323         # Telnet
 | --- | --- |
 | `cargo run` | Abre o app em modo de desenvolvimento |
 | `cargo build` | Compila em modo debug |
-| `cargo build --release` | Compila otimizado (LTO; ~3,5 min) |
-| `cargo fmt` | Formata o código |
-| `cargo clippy --all-targets` | Executa o lint |
+| `cargo build --release` | Compila otimizado (LTO) |
+| `cargo fmt --check` | Confere a formatação |
+| `cargo clippy --all-targets -- -D warnings` | Executa o lint sem tolerar avisos |
+| `cargo test` | Executa os testes (cofre, migração e normalização) |
 | `cargo run --bin test-server` | Sobe o SSH em `127.0.0.1:2222` (`demo`/`demo123`) e o Telnet em `127.0.0.1:2323` |
 | `cargo run --bin smoke` | Testa as conexões e imprime o cofre |
 | `cargo run --bin smoke -- store` | Mostra o que foi lido de `state.json` |
@@ -145,10 +154,11 @@ cargo run -- --telnet 127.0.0.1:2323         # Telnet
 | `scripts/build-linux.sh` | Gera `release/Avelog.AppDir` (+ AppImage, se houver `appimagetool`) |
 | `scripts/build-windows.ps1` | Gera `release/Avelog-<versão>-portatil.exe` (+ `.zip`) |
 
-As variáveis de ambiente do app: `AVELOG_DATA` (pasta de dados), `AVELOG_DEBUG`
+Variáveis de ambiente: `AVELOG_DATA` (pasta de dados), `AVELOG_DEBUG`
 (diagnóstico), `AVELOG_DEBUG_SSH` (diagnóstico do SSH), `AVELOG_MEM` (medição de
-memória), `AVELOG_TEST_UI` (roteiro de interface) e `AVELOG_NATIVE_CPU=1` nos
-scripts de empacotamento (compila só para este processador).
+memória), `AVELOG_TEST_UI` (roteiro de interface), `AVELOG_ALLOW_PRODUCTION=1`
+(confirma abrir o cofre de produção na beta) e `AVELOG_NATIVE_CPU=1` nos scripts
+de empacotamento (compila só para este processador).
 
 ### Estrutura
 
@@ -160,7 +170,6 @@ scripts de empacotamento (compila só para este processador).
 | `scripts` | Empacotamento portátil (`.app`, AppImage, `.exe`) |
 | `build` | Ícones do pacote (`icon.icns`, `icon.png`, `icon.ico`) |
 | `vendor` | Correções locais de duas crates (veja abaixo) |
-| `docs` | [A porta nativa](docs/porta-nativa.md): estado, animações e medidas |
 
 O `Cargo.toml` fixa a última versão de cada crate. Duas delas ainda têm código
 que uma versão futura do Rust vai rejeitar: `block` (um `static` de tipo
@@ -170,20 +179,12 @@ por um tipo habitado e `vendor/stacksafe-macro` reescreve o `#[stacksafe]` sem o
 `proc-macro-error2`, que sai da árvore de dependências. `Cargo.lock` é
 versionado.
 
-## Segurança
+### Publicação
 
-- Senhas e chaves privadas são criptografadas com AES-256-GCM antes de serem
-  gravadas.
-- Chaves sem passphrase de `~/.ssh` são copiadas automaticamente para o cofre
-  criptografado. Os arquivos originais não são alterados e nenhuma chave é
-  enviada para fora do computador.
-- A chave de host é confirmada na primeira conexão e o fingerprint fica salvo.
-  Se a chave mudar, o Avelog bloqueia a conexão e pede confirmação.
-- A gravação não registra teclas digitadas diretamente; apenas o que o servidor
-  devolve (o eco remoto pode aparecer, como em qualquer terminal).
-
-Para relatar uma vulnerabilidade, siga o [SECURITY.md](SECURITY.md). Não abra
-issues públicas com dados sensíveis.
+Tags `v2.0.0-beta.N` publicam uma pré-release com os três sistemas e o
+`SHA256SUMS.txt`; tags `v2.0.0` publicam a versão estável da trilha 2.x. O
+workflow `Release` valida a versão do `Cargo.toml` contra a tag antes de
+compilar. A versão 1.x continua sendo publicada a partir de `main`.
 
 ## Contribuição
 

@@ -5,29 +5,53 @@ Todas as mudanças relevantes deste projeto são registradas neste arquivo.
 O formato segue o [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/)
 e o projeto usa [Versionamento Semântico](https://semver.org/lang/pt-BR/).
 
-## [Não lançado]
+## [2.0.0-beta.1] - 2026-12-08
+
+Primeira pré-release da trilha nativa experimental. A versão estável continua
+sendo o Avelog 1.x (Electron), publicado a partir de `main`.
 
 ### Adicionado
 
-- O app nativo em Rust + GPUI em macOS, Windows e Linux: janela, doze temas e
-  22 cores de destaque com seletor próprio, cores do terminal por host, logo e
-  abas novas, cofre em AES-256-GCM, SSH (`russh`) e Telnet, terminal
-  (`alacritty_terminal`), abas, painéis, snippets, gravação de sessão e busca.
-  É a versão 1.2.2 do app.
+- App nativo em Rust + GPUI para Windows, macOS e Linux: janela, doze temas e
+  22 cores de destaque, cores de terminal por host, cofre local, SSH (`russh`)
+  e Telnet, terminal (`alacritty_terminal`), abas, painéis divididos, snippets,
+  gravação de sessão e busca.
+- Migração automática do Avelog 1.x no Windows: lê `avelog-data.json` e
+  `Local State`, desprotege a chave DPAPI e descriptografa os segredos `v10`
+  (AES-256-GCM). Um backup datado é criado antes de qualquer gravação.
+- Falha de migração abre o app em modo somente leitura, com o motivo no aviso
+  inicial, sem sobrescrever os arquivos originais.
+- Importação automática das chaves sem passphrase de `~/.ssh`, respeitando
+  `autoImportedKeys` para não recriar chaves removidas pelo usuário.
+- Isolamento da beta em `AvelogData-beta`; abrir o cofre de produção via
+  `AVELOG_DATA` exige `AVELOG_ALLOW_PRODUCTION=1`.
+- Reutilização da senha digitada no prompt ao reconectar e ao dividir painéis,
+  sem gravá-la no cofre.
+- Autenticação automática com a mesma ordem do 1.x: `none`, senha,
+  keyboard-interactive, todas as chaves salvas e agente SSH (pipe nomeado no
+  Windows e `SSH_AUTH_SOCK`).
 - Servidor de testes das conexões em Rust (`cargo run --bin test-server`).
 
 ### Alterado
 
-- O Avelog passa a ser o app nativo: o código, os assets e os scripts de
-  empacotamento ficam na raiz do repositório, e CI, CodeQL, dependabot e
-  documentação acompanham.
+- Versão do pacote para `2.0.0-beta.1`; pré-releases são publicadas separadas
+  das versões estáveis.
+- Testes de unidade para o cofre, a migração, o formato `v10`, o `Local State`,
+  a normalização de configurações e os backups.
 
-### Removido
+### Segurança
 
-- A versão Electron: o TypeScript do processo principal, preload e renderer
-  (React/xterm.js), o build em Node (electron-vite e electron-builder) e os
-  `tsconfig*.json`.
-- O servidor de testes em Node (`scripts/test-servers.mjs`).
+- Senhas, chaves privadas e passphrases são gravadas em AES-256-GCM
+  (`secrets.enc`), com a chave em `vault.key` protegida por permissão `0600`
+  no Unix e ACL restrita ao usuário no Windows.
+- A migração nunca apaga nem altera `avelog-data.json` ou `Local State`.
+
+## [1.2.3] - 2026-12-07
+
+### Alterado
+
+- Dependências atualizadas: Electron 45.6.1, Vite 8.4.1,
+  `@vitejs/plugin-react` 6.3.1 e `lucide-react` 1.87.0.
 
 ## [1.2.2] - 2026-12-03
 

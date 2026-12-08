@@ -1,7 +1,7 @@
 //! Interface nativa do Avelog: barra superior, abas, cofre lateral, painéis e status.
 
 use crate::net::{self, Command, ConnectRequest, Event};
-use crate::store::{self, Host, Store, host_password, key_contents};
+use crate::store::{self, Host, Store};
 use crate::term::Terminal;
 use crate::theme::Theme;
 use gpui::ElementId;
@@ -64,6 +64,9 @@ pub struct Pane {
     pub port: u16,
     pub protocol: String,
     pub username: String,
+    /// Senha digitada no prompt para esta sessão (como o `passwordOverride`
+    /// do 1.x). Não é gravada no cofre; é reutilizada ao reconectar/dividir.
+    pub password: Option<String>,
     pub status: &'static str,
     pub message: Option<String>,
     pub term: Terminal,
@@ -186,6 +189,12 @@ impl Root {
             store,
         };
         crate::store::import_ssh_keys(&mut root.store);
+        if let Some(reason) = root.store.read_only_reason().map(str::to_owned) {
+            root.toast("error", "Cofre em modo somente leitura", Some(reason));
+        } else if let Some(backup) = root.store.migration_backup() {
+            let message = format!("Backup em {}", backup.display());
+            root.toast("success", "Dados do Avelog 1.x migrados", Some(message));
+        }
         root
     }
 
@@ -360,8 +369,18 @@ impl Root {
             address: launch.address.clone(),
             port: launch.port,
             username: launch.username.clone(),
+            auth_method: "auto".into(),
             password: launch.password.clone(),
             key: None,
+            key_passphrase: None,
+            // Conexão rápida usa o modo automático do 1.x: senha (se houver),
+            // todas as chaves salvas e o agente SSH.
+            auto_keys: if launch.protocol == "ssh" {
+                store::all_key_credentials(&self.store)
+            } else {
+                Vec::new()
+            },
+            use_agent: launch.protocol == "ssh",
             known_fingerprint: None,
             host_id: None,
         };
@@ -387,6 +406,7 @@ impl Root {
             port: launch.port,
             protocol: launch.protocol.clone(),
             username: launch.username.clone(),
+            password: launch.password.clone(),
             status: "connecting",
             message: None,
             term: Terminal::new(120, 32, self.store.state.settings.scrollback),
@@ -424,11 +444,9 @@ impl Root {
             }
             return;
         }
-        if let Some(mut host) = self.store.host(&host_id).cloned() {
-            self.store
-                .set_secret(&format!("host:{host_id}"), Some(password.clone()));
-            host.has_password = true;
-            self.store.upsert_host(host.clone());
+        if let Some(host) = self.store.host(&host_id).cloned() {
+            // Como no 1.x, a senha digitada no prompt vale só para esta
+            // conexão; salvar no cofre é uma escolha do cadastro do host.
             self.dialog = None;
             self.dialog_target = 0.0;
             self.open_host_with(&host, Some(password), cx);
@@ -445,29 +463,39 @@ impl Root {
         password: Option<String>,
         cx: &mut Context<Self>,
     ) {
-        let password = password.or_else(|| store::host_password(&self.store, &host.id));
-        let key = host
+        let override_password = password.filter(|value| !value.is_empty());
+        let password = override_password
+            .clone()
+            .or_else(|| store::host_password(&self.store, &host.id));
+        let has_key = host
             .key_id
             .as_ref()
-            .and_then(|id| key_contents(&self.store, id));
-        if password.is_none()
-            && key.is_none()
-            && host.protocol == "ssh"
-            && host.auth_method != "agent"
-        {
-            self.open_password(&host.id, cx);
-            return;
+            .and_then(|id| store::key_credentials(&self.store, id))
+            .is_some();
+        if host.protocol == "ssh" {
+            if host.auth_method == "key" && !has_key {
+                self.toast(
+                    "error",
+                    "Chave SSH ausente",
+                    Some("Selecione uma chave no host ou escolha outro método.".into()),
+                );
+                self.open_host_form(Some(host), cx);
+                return;
+            }
+            // Espelha o `needsPassword` do 1.x: no modo automático, só pede
+            // senha quando não há nenhuma chave salva; caso contrário, tenta
+            // as chaves e o agente antes.
+            let needs_password = match host.auth_method.as_str() {
+                "password" => password.is_none(),
+                "auto" => password.is_none() && self.store.state.keys.is_empty(),
+                _ => false,
+            };
+            if needs_password {
+                self.open_password(&host.id, cx);
+                return;
+            }
         }
-        let request = ConnectRequest {
-            protocol: host.protocol.clone(),
-            address: host.address.clone(),
-            port: host.port,
-            username: host.username.clone(),
-            password,
-            key,
-            known_fingerprint: host.fingerprint.clone(),
-            host_id: Some(host.id.clone()),
-        };
+        let request = self.connect_request(host, override_password.clone());
         let (events_tx, events_rx) = channel();
         let commands = net::spawn(request, events_tx);
         let focus = cx.focus_handle();
@@ -480,6 +508,7 @@ impl Root {
             port: host.port,
             protocol: host.protocol.clone(),
             username: host.username.clone(),
+            password: override_password,
             status: "connecting",
             message: None,
             term: Terminal::new(120, 32, self.store.state.settings.scrollback),
@@ -505,6 +534,37 @@ impl Root {
         self.store.touch_host(&host.id);
         self.modal = None;
         cx.notify();
+    }
+
+    fn connect_request(&self, host: &Host, password: Option<String>) -> ConnectRequest {
+        let password = password
+            .filter(|value| !value.is_empty())
+            .or_else(|| store::host_password(&self.store, &host.id));
+        let credentials = host
+            .key_id
+            .as_ref()
+            .and_then(|id| store::key_credentials(&self.store, id));
+        let automatic =
+            host.auth_method == "auto" || (host.auth_method == "password" && password.is_none());
+        let auto_keys = if host.protocol == "ssh" && automatic {
+            store::all_key_credentials(&self.store)
+        } else {
+            Vec::new()
+        };
+        ConnectRequest {
+            protocol: host.protocol.clone(),
+            address: host.address.clone(),
+            port: host.port,
+            username: host.username.clone(),
+            auth_method: host.auth_method.clone(),
+            password,
+            key: credentials.as_ref().map(|(contents, _)| contents.clone()),
+            key_passphrase: credentials.and_then(|(_, passphrase)| passphrase),
+            auto_keys,
+            use_agent: host.protocol == "ssh" && (automatic || host.auth_method == "agent"),
+            known_fingerprint: host.fingerprint.clone(),
+            host_id: Some(host.id.clone()),
+        }
     }
 
     fn tab_index(&self, tab_id: u64) -> Option<usize> {
@@ -763,23 +823,10 @@ impl Root {
             return;
         };
         let host_id = pane.host_id.clone();
+        let password = pane.password.clone();
         let host = host_id.as_ref().and_then(|id| self.store.host(id)).cloned();
         if let Some(host) = host {
-            let password = host_password(&self.store, &host.id);
-            let key = host
-                .key_id
-                .as_ref()
-                .and_then(|id| key_contents(&self.store, id));
-            let request = ConnectRequest {
-                protocol: host.protocol.clone(),
-                address: host.address.clone(),
-                port: host.port,
-                username: host.username.clone(),
-                password,
-                key,
-                known_fingerprint: host.fingerprint.clone(),
-                host_id: Some(host.id.clone()),
-            };
+            let request = self.connect_request(&host, password.clone());
             let (events_tx, events_rx) = channel();
             let commands = net::spawn(request, events_tx);
             let focus = cx.focus_handle();
@@ -793,6 +840,7 @@ impl Root {
                 port: host.port,
                 protocol: host.protocol.clone(),
                 username: host.username.clone(),
+                password,
                 status: "connecting",
                 message: None,
                 term: Terminal::new(120, 32, self.store.state.settings.scrollback),
@@ -1006,21 +1054,8 @@ impl Root {
         let _ = self.tabs[tab_index].panes[pane_index]
             .commands
             .send(Command::Disconnect);
-        let password = store::host_password(&self.store, &host.id);
-        let key = host
-            .key_id
-            .as_ref()
-            .and_then(|id| key_contents(&self.store, id));
-        let request = ConnectRequest {
-            protocol: host.protocol.clone(),
-            address: host.address.clone(),
-            port: host.port,
-            username: host.username.clone(),
-            password,
-            key,
-            known_fingerprint: host.fingerprint.clone(),
-            host_id: Some(host.id.clone()),
-        };
+        let password = self.tabs[tab_index].panes[pane_index].password.clone();
+        let request = self.connect_request(&host, password);
         let (events_tx, events_rx) = channel();
         let commands = net::spawn(request, events_tx);
         let pane = &mut self.tabs[tab_index].panes[pane_index];

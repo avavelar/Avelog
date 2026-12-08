@@ -29,7 +29,8 @@ cargo run
 
 O app é nativo em Rust + GPUI: a janela é desenhada pelo GPUI, o terminal usa o
 motor do Alacritty/Zed e o SSH usa o `russh`. Não há Node, npm nem Electron no
-fluxo de desenvolvimento.
+fluxo de desenvolvimento. Esta é a trilha **2.x experimental** (`rust-port`); a
+versão estável 1.x continua em `main`.
 
 ## Scripts
 
@@ -39,7 +40,8 @@ fluxo de desenvolvimento.
 | `cargo build` | Compila em modo debug |
 | `cargo build --release` | Compila otimizado (LTO; ~3,5 min) |
 | `cargo fmt` | Formata o código |
-| `cargo clippy --all-targets` | Executa o lint |
+| `cargo clippy --all-targets -- -D warnings` | Executa o lint sem tolerar avisos |
+| `cargo test` | Executa os testes do cofre e da migração |
 | `cargo run --bin test-server` | Sobe o SSH em `127.0.0.1:2222` e o Telnet em `127.0.0.1:2323` |
 | `cargo run --bin smoke` | Testa as conexões e imprime o cofre |
 | `scripts/build-macos.sh` | Gera `release/Avelog.app` |
@@ -55,8 +57,10 @@ exercita o cofre. A interface tem um roteiro próprio com `AVELOG_TEST_UI=1`.
 - Rust 2024, formatado com `cargo fmt` (4 espaços) e sem avisos novos do
   `cargo clippy`.
 - Textos da interface, mensagens de erro e documentação em português.
-- Preserve a compatibilidade dos dados salvos em `AvelogData`. Ao alterar tipos
-  persistidos, inclua migração e validação em `src/store.rs`.
+- Preserve a compatibilidade dos dados salvos em `AvelogData-beta` (e em
+  `AVELOG_DATA`, quando usado). Ao alterar tipos persistidos ou a migração,
+  inclua validação e testes em `src/store.rs`, sem sobrescrever os arquivos do
+  Avelog 1.x.
 - Não edite dependências fora de `vendor/`; as cópias de lá corrigem só o que
   impede a compilação com as versões futuras do Rust.
 - Não inclua senhas, chaves, endereços reais ou outros dados sensíveis em
@@ -65,7 +69,8 @@ exercita o cofre. A interface tem um roteiro próprio com `AVELOG_TEST_UI=1`.
 ## Checklist do pull request
 
 - [ ] `cargo fmt --check` passa.
-- [ ] `cargo clippy --all-targets` passa.
+- [ ] `cargo clippy --all-targets -- -D warnings` passa.
+- [ ] `cargo test` passa.
 - [ ] `cargo build --release` passa.
 - [ ] A mudança foi testada no meu sistema (macOS, Windows ou Linux).
 - [ ] Mudanças visuais incluem captura de tela ou descrição do antes/depois.
@@ -75,18 +80,20 @@ exercita o cofre. A interface tem um roteiro próprio com `AVELOG_TEST_UI=1`.
 ## Publicação
 
 O workflow `Release` é executado ao enviar uma tag `v*.*.*` e publica os três
-sistemas e o `SHA256SUMS.txt` automaticamente. Para republicar uma tag
-existente, use **Actions → Release → Run workflow** e informe a tag.
+sistemas e o `SHA256SUMS.txt` automaticamente. Versões com sufixo (por exemplo,
+`v2.0.0-beta.1`) são publicadas como **pré-release** e não viram a versão mais
+recente. Para republicar uma tag existente, use **Actions → Release → Run
+workflow** e informe a tag.
 
 Antes de criar a tag:
 
 1. Atualize `version` no `Cargo.toml`; os scripts de empacotamento leem a versão
    de lá e o `Cargo.lock` acompanha no build.
 2. Registre a mudança no `CHANGELOG.md`.
-3. Execute `cargo fmt --check`, `cargo clippy --all-targets` e
-   `cargo build --release`.
-4. Crie e envie a tag: `git tag -a v1.2.2 -m "Avelog 1.2.2"` e
-   `git push origin v1.2.2`.
+3. Execute `cargo fmt --check`, `cargo clippy --all-targets -- -D warnings`,
+   `cargo test` e `cargo build --release`.
+4. Crie e envie a tag: `git tag -a v2.0.0-beta.1 -m "Avelog 2.0.0-beta.1"` e
+   `git push origin v2.0.0-beta.1`.
 
 ## Commits
 

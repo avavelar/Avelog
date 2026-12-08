@@ -7,7 +7,7 @@ on:
   workflow_dispatch:
     inputs:
       tag:
-        description: 'Tag existente a publicar (ex.: v1.2.2)'
+        description: 'Tag existente a publicar (ex.: v2.0.0-beta.1)'
         required: true
         type: string
 
@@ -132,8 +132,10 @@ jobs:
       - name: Publicar release
         uses: softprops/action-gh-release@v3
         with:
-          name: Avelog ${{ inputs.tag || github.ref_name }}
+          name: Avelog ${{ needs.versao.outputs.versao }}${{ contains(needs.versao.outputs.versao, '-') && ' (beta)' || '' }}
           tag_name: ${{ inputs.tag || github.ref_name }}
+          prerelease: ${{ contains(needs.versao.outputs.versao, '-') }}
+          make_latest: ${{ contains(needs.versao.outputs.versao, '-') && 'false' || 'true' }}
           generate_release_notes: true
           fail_on_unmatched_files: true
           files: |

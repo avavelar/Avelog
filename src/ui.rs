@@ -984,6 +984,15 @@ impl Root {
                             )
                             .on_click(cx.listener(
                                 move |root, _event, _window, cx| {
+                                    if let Some(message) = root.read_only_block() {
+                                        root.toast(
+                                            "error",
+                                            "Cofre em modo somente leitura",
+                                            Some(message),
+                                        );
+                                        cx.notify();
+                                        return;
+                                    }
                                     root.store.remove_snippet(&id);
                                     cx.notify();
                                 },

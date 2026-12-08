@@ -4,9 +4,11 @@ on:
   push:
     branches:
       - main
+      - rust-port
   pull_request:
     branches:
       - main
+      - rust-port
   workflow_dispatch:
 
 permissions:
@@ -17,10 +19,10 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  validar:
-    name: Formatação, lint e compilação
+  qualidade:
+    name: Formatação, lint e testes (Linux)
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 60
 
     steps:
       - name: Checkout
@@ -38,10 +40,25 @@ jobs:
             libasound2-dev libfontconfig1-dev libssl-dev pkg-config
 
       - name: Verificar formatação
-        run: cargo fmt --check
+        run: cargo fmt --all --check
 
       - name: Lint
-        run: cargo clippy --all-targets
+        run: cargo clippy --all-targets --locked -- -D warnings
 
-      - name: Compilar
-        run: cargo build --locked
+      - name: Testes
+        run: cargo test --locked
+
+  testes-windows:
+    name: Testes (Windows)
+    runs-on: windows-latest
+    timeout-minutes: 60
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Instalar Rust
+        uses: dtolnay/rust-toolchain@stable
+
+      - name: Testes
+        run: cargo test --locked

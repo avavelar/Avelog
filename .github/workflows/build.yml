@@ -4,6 +4,7 @@ on:
   push:
     branches:
       - main
+      - rust-port
     paths:
       - "src/**"
       - "assets/**"
