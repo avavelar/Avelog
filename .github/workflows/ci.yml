@@ -36,8 +36,10 @@ jobs:
       - name: Dependências do Linux
         run: |
           sudo apt-get update
-          sudo apt-get install -y libxkbcommon-dev libwayland-dev libx11-dev libxcb1-dev \
-            libasound2-dev libfontconfig1-dev libssl-dev pkg-config
+          sudo apt-get install -y libxkbcommon-dev libxkbcommon-x11-dev libwayland-dev \
+            libx11-dev libxcb1-dev libxcb-randr0-dev libxcb-render0-dev libxcb-shape0-dev \
+            libxcb-xfixes0-dev libxcb-xkb-dev libasound2-dev libfontconfig1-dev libssl-dev \
+            pkg-config
 
       - name: Verificar formatação
         run: cargo fmt --all --check
