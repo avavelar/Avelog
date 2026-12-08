@@ -135,12 +135,10 @@ impl TextInput {
     }
 
     fn left(&mut self, select: bool) {
-        if !select {
-            if let Some((start, _)) = self.selection() {
-                self.cursor = start;
-                self.anchor = None;
-                return;
-            }
+        if !select && let Some((start, _)) = self.selection() {
+            self.cursor = start;
+            self.anchor = None;
+            return;
         }
         if self.cursor > 0 {
             if select && self.anchor.is_none() {
@@ -151,12 +149,10 @@ impl TextInput {
     }
 
     fn right(&mut self, select: bool) {
-        if !select {
-            if let Some((_, end)) = self.selection() {
-                self.cursor = end;
-                self.anchor = None;
-                return;
-            }
+        if !select && let Some((_, end)) = self.selection() {
+            self.cursor = end;
+            self.anchor = None;
+            return;
         }
         if self.cursor < self.len() {
             if select && self.anchor.is_none() {
@@ -195,10 +191,11 @@ impl TextInput {
                 }
             }
             _ => {
-                if let Some(input) = &keystroke.key_char {
-                    if !modifiers.platform && !modifiers.control {
-                        self.insert(input);
-                    }
+                if let Some(input) = &keystroke.key_char
+                    && !modifiers.platform
+                    && !modifiers.control
+                {
+                    self.insert(input);
                 }
             }
         }
@@ -218,7 +215,7 @@ impl Render for TextInput {
             theme::UI_FONT
         };
         let now = std::time::Instant::now();
-        let blink_on = (now.duration_since(self.blink_started).as_millis() / 500) % 2 == 0;
+        let blink_on = (now.duration_since(self.blink_started).as_millis() / 500).is_multiple_of(2);
         self.last_paint = now;
 
         let shown = if self.password {

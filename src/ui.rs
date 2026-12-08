@@ -145,10 +145,10 @@ impl Render for Root {
                 let paste = (modifiers.control && modifiers.shift && key == "v")
                     || (modifiers.platform && key == "v");
                 if copy {
-                    if let Some(pane) = root.active_pane() {
-                        if let Some(text) = pane.term.selection_text() {
-                            cx.write_to_clipboard(ClipboardItem::new_string(text));
-                        }
+                    if let Some(pane) = root.active_pane()
+                        && let Some(text) = pane.term.selection_text()
+                    {
+                        cx.write_to_clipboard(ClipboardItem::new_string(text));
                     }
                     return;
                 }
@@ -171,19 +171,19 @@ impl Render for Root {
                     }
                     return;
                 }
-                if let Some(pane) = root.active_pane_mut() {
-                    if pane.search_open {
-                        if key == "escape" {
-                            pane.search_open = false;
-                            cx.notify();
-                            return;
-                        }
-                        if let Some(search) = pane.search.clone() {
-                            if search.update(cx, |input, cx| input.handle_key(event, cx)) {
-                                cx.notify();
-                                return;
-                            }
-                        }
+                if let Some(pane) = root.active_pane_mut()
+                    && pane.search_open
+                {
+                    if key == "escape" {
+                        pane.search_open = false;
+                        cx.notify();
+                        return;
+                    }
+                    if let Some(search) = pane.search.clone()
+                        && search.update(cx, |input, cx| input.handle_key(event, cx))
+                    {
+                        cx.notify();
+                        return;
                     }
                 }
                 if root.handle_shortcut(keystroke, cx) {
@@ -192,10 +192,10 @@ impl Render for Root {
                 if key == "escape" {
                     return;
                 }
-                if let Some(pane) = root.active_pane() {
-                    if !pane.focus.is_focused(window) {
-                        return;
-                    }
+                if let Some(pane) = root.active_pane()
+                    && !pane.focus.is_focused(window)
+                {
+                    return;
                 }
                 if let Some(bytes) = Root::key_to_bytes(keystroke) {
                     root.write_active(bytes);
@@ -1934,17 +1934,15 @@ impl Root {
                     },
                 )),
             );
-        if ask_password {
-            if let Some(id) = host_id.clone() {
-                row = row.child(
-                    action("password", ic::KEY_ROUND, "Informar senha", false).on_click(
-                        cx.listener(move |root, _event, _window, cx| {
-                            root.open_password(&id, cx);
-                            cx.notify();
-                        }),
-                    ),
-                );
-            }
+        if ask_password && let Some(id) = host_id.clone() {
+            row = row.child(
+                action("password", ic::KEY_ROUND, "Informar senha", false).on_click(cx.listener(
+                    move |root, _event, _window, cx| {
+                        root.open_password(&id, cx);
+                        cx.notify();
+                    },
+                )),
+            );
         }
         if let Some(id) = host_id {
             row = row.child(
@@ -2053,7 +2051,7 @@ impl Root {
                         .p(px(10.0))
                         .rounded(px(9.0))
                         .relative()
-                        .top(px(-1.0 * t))
+                        .top(px(-t))
                         .bg(crate::anim::lerp_color(theme.panel, theme.panel_2, t))
                         .border_1()
                         .border_color(crate::anim::lerp_color(
@@ -2307,7 +2305,7 @@ impl Root {
         let font_size = settings.font_size;
         let cell_w = font_size * 0.6018;
         let line_h = font_size * 1.15;
-        let blink_on = (self.tick / 30) % 2 == 0;
+        let blink_on = (self.tick / 30).is_multiple_of(2);
         let mut panes = div()
             .relative()
             .flex_1()
@@ -2637,25 +2635,25 @@ impl Root {
                     column += chars;
                 }
             }
-            if active && blink_on {
-                if let Some((row, column, kind)) = snapshot.cursor {
-                    if row < snapshot.rows.len() {
-                        let (width, height) = match kind {
-                            term::CursorKind::Block => (cell_w, line_h),
-                            term::CursorKind::Bar => (2.0, line_h),
-                            term::CursorKind::Underline => (cell_w, 2.0),
-                        };
-                        screen = screen.child(
-                            div()
-                                .absolute()
-                                .left(px(column as f32 * cell_w))
-                                .top(px(row as f32 * line_h + (line_h - height)))
-                                .w(px(width))
-                                .h(px(height))
-                                .bg(theme.accent),
-                        );
-                    }
-                }
+            if active
+                && blink_on
+                && let Some((row, column, kind)) = snapshot.cursor
+                && row < snapshot.rows.len()
+            {
+                let (width, height) = match kind {
+                    term::CursorKind::Block => (cell_w, line_h),
+                    term::CursorKind::Bar => (2.0, line_h),
+                    term::CursorKind::Underline => (cell_w, 2.0),
+                };
+                screen = screen.child(
+                    div()
+                        .absolute()
+                        .left(px(column as f32 * cell_w))
+                        .top(px(row as f32 * line_h + (line_h - height)))
+                        .w(px(width))
+                        .h(px(height))
+                        .bg(theme.accent),
+                );
             }
 
             let metrics = (cell_w, line_h);
@@ -2818,10 +2816,10 @@ impl Root {
             );
         }
         panes = panes.children(self.render_dividers(tab, cx));
-        if let Some((pane_id, zone)) = self.dragging_pane_preview {
-            if let Some((_, rect)) = rects.iter().find(|(id, _)| *id == pane_id) {
-                panes = panes.child(split_preview(theme, *rect, zone));
-            }
+        if let Some((pane_id, zone)) = self.dragging_pane_preview
+            && let Some((_, rect)) = rects.iter().find(|(id, _)| *id == pane_id)
+        {
+            panes = panes.child(split_preview(theme, *rect, zone));
         }
         // Soltar painéis ou abas sobre a área: zona pela borda mais próxima (ou centro).
         let tab_id = tab.id;
@@ -3606,7 +3604,7 @@ impl Root {
                     .bg(color)
                     .border_1()
                     .border_color(theme::alpha(theme.text, 0.12))
-                    .top(px(-1.0 * t))
+                    .top(px(-t))
                     .state(ElementId::Name(key.clone().into()))
                     .on_hover(move |on: &bool, _window, _cx| hover.set(key.clone(), *on))
                     .on_click(cx.listener(move |root, _event, _window, cx| {

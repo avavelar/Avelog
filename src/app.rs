@@ -347,12 +347,12 @@ impl Root {
             self.open_host_key(event);
         }
         for (tab_index, pane_index) in closed.into_iter().rev() {
-            if let Some(tab) = self.tabs.get_mut(tab_index) {
-                if tab.panes.len() > 1 {
-                    let removed = tab.panes.remove(pane_index);
-                    tab.layout = prune_layout(tab.layout.clone(), removed.id);
-                    tab.active = tab.active.min(tab.panes.len().saturating_sub(1));
-                }
+            if let Some(tab) = self.tabs.get_mut(tab_index)
+                && tab.panes.len() > 1
+            {
+                let removed = tab.panes.remove(pane_index);
+                tab.layout = prune_layout(tab.layout.clone(), removed.id);
+                tab.active = tab.active.min(tab.panes.len().saturating_sub(1));
             }
         }
     }
@@ -1271,8 +1271,8 @@ impl Render for DragGhost {
             .items_center()
             .rounded(px(6.0))
             .border_1()
-            .border_color(gpui::rgba(0x000000_40))
-            .bg(gpui::rgba(0x1b1f27_ee))
+            .border_color(gpui::rgba(0x0000_0040))
+            .bg(gpui::rgba(0x1b1f_27ee))
             .text_size(px(11.5))
             .text_color(gpui::rgb(0xe6e9ef))
             .child(self.label.clone())

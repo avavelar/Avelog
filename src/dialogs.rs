@@ -12,7 +12,7 @@ use gpui::prelude::*;
 use gpui::*;
 
 pub enum Dialog {
-    Host(HostForm),
+    Host(Box<HostForm>),
     Quick(QuickForm),
     Keys,
     KeyForm(KeyForm),
@@ -92,12 +92,14 @@ pub struct GroupForm {
     pub color: String,
 }
 
+pub type ConfirmAction = Box<dyn FnOnce(&mut Root)>;
+
 pub struct ConfirmState {
     pub title: String,
     pub message: String,
     pub confirm_label: String,
     pub danger: bool,
-    pub action: Option<Box<dyn FnOnce(&mut Root)>>,
+    pub action: Option<ConfirmAction>,
 }
 
 pub struct PasswordForm {
@@ -136,6 +138,7 @@ pub const TERM_COLOR_ROWS: [(&str, &str); 4] = [
 
 /// Uma linha "Cores do terminal" (`.host-color-row`): rótulo com a dica do
 /// original, campo de cor e botão de voltar à cor global.
+#[allow(clippy::too_many_arguments)]
 pub(crate) fn color_row(
     root: &Root,
     theme: &Theme,
@@ -521,7 +524,7 @@ impl Root {
             ],
             error: None,
         };
-        self.dialog = Some(Dialog::Host(form));
+        self.dialog = Some(Dialog::Host(Box::new(form)));
         self.dialog_target = 1.0;
         cx.notify();
     }
@@ -685,7 +688,7 @@ impl Root {
                             theme::alpha(theme.text, 0.12)
                         })
                         .when(selected, |element| element.border_2())
-                        .top(px(-1.0 * t))
+                        .top(px(-t))
                         .state(ElementId::Name(key.clone().into()))
                         .on_hover(move |on: &bool, _window, _cx| hover.set(key.clone(), *on))
                         .on_click(cx.listener(move |root, _event, _window, cx| {
@@ -1735,13 +1738,12 @@ impl Root {
 
     fn respond_host_key(&mut self, accept: bool) {
         if let Some(Dialog::HostKey(form)) = self.dialog.take() {
-            if accept {
-                if let Some(host_id) = form.host_id {
-                    if let Some(mut host) = self.store.host(&host_id).cloned() {
-                        host.fingerprint = Some(form.fingerprint);
-                        self.store.upsert_host(host);
-                    }
-                }
+            if accept
+                && let Some(host_id) = form.host_id
+                && let Some(mut host) = self.store.host(&host_id).cloned()
+            {
+                host.fingerprint = Some(form.fingerprint);
+                self.store.upsert_host(host);
             }
             if let Some(respond) = form.respond {
                 let _ = respond.send(accept);

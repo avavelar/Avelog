@@ -323,20 +323,20 @@ pub fn data_dir() -> PathBuf {
 
     #[cfg(target_os = "linux")]
     {
-        if let Some(appimage) = std::env::var_os("APPIMAGE") {
-            if let Some(parent) = Path::new(&appimage).parent() {
-                return parent.join(folder);
-            }
+        if let Some(appimage) = std::env::var_os("APPIMAGE")
+            && let Some(parent) = Path::new(&appimage).parent()
+        {
+            return parent.join(folder);
         }
         if let Some(home) = home_dir() {
             return home.join(".local").join("share").join(folder);
         }
     }
 
-    if let Ok(exe) = std::env::current_exe() {
-        if let Some(parent) = exe.parent() {
-            return parent.join(folder);
-        }
+    if let Ok(exe) = std::env::current_exe()
+        && let Some(parent) = exe.parent()
+    {
+        return parent.join(folder);
     }
     PathBuf::from(folder)
 }
@@ -608,10 +608,10 @@ impl Store {
                 self.secrets.remove(key);
             }
         }
-        if self.read_only.is_none() {
-            if let Err(error) = save_secrets(&self.dir, &self.key, &self.secrets) {
-                eprintln!("[avelog] não foi possível salvar os segredos: {error}");
-            }
+        if self.read_only.is_none()
+            && let Err(error) = save_secrets(&self.dir, &self.key, &self.secrets)
+        {
+            eprintln!("[avelog] não foi possível salvar os segredos: {error}");
         }
     }
 
