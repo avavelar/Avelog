@@ -7,6 +7,8 @@ e o projeto usa [Versionamento Semântico](https://semver.org/lang/pt-BR/).
 
 ## [Não lançado]
 
+## [1.2.5] - 2026-12-23
+
 ### Corrigido
 
 - Agora é possível soltar um painel arrastado em qualquer ponto da barra de
