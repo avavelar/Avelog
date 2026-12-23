@@ -56,7 +56,11 @@ export function TabBar(): React.JSX.Element {
   return (
     <div className="tabbar">
       <div
-        className={cn('tabbar-tabs', draggingPane && 'pane-drop-area')}
+        className={cn(
+          'tabbar-tabs',
+          draggingPane && 'pane-drop-area',
+          draggingTabId && 'tab-drop-area'
+        )}
         onDragOver={(event) => {
           if (draggingPane) {
             event.preventDefault()

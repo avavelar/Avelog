@@ -7,6 +7,11 @@ e o projeto usa [Versionamento Semântico](https://semver.org/lang/pt-BR/).
 
 ## [Não lançado]
 
+### Corrigido
+
+- Agora é possível soltar um painel arrastado em qualquer ponto da barra de
+  abas à direita do botão `+`, e não apenas sobre o próprio botão.
+
 ## [1.2.4] - 2026-12-23
 
 ### Alterado

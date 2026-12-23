@@ -571,6 +571,13 @@ kbd {
   -webkit-app-region: no-drag;
 }
 
+/* Durante o arrasto, toda a barra de abas (inclusive o espaço vazio à direita
+   do "+") precisa receber os eventos de drop em vez de mover a janela. */
+.titlebar .tabbar .tabbar-tabs.pane-drop-area,
+.titlebar .tabbar .tabbar-tabs.tab-drop-area {
+  -webkit-app-region: no-drag;
+}
+
 .titlebar .tabbar .tab {
   z-index: 1;
 }
