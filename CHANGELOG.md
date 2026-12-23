@@ -7,6 +7,13 @@ e o projeto usa [Versionamento Semântico](https://semver.org/lang/pt-BR/).
 
 ## [Não lançado]
 
+## [1.2.4] - 2026-12-23
+
+### Alterado
+
+- Dependências atualizadas: Electron 45.8.2, Vite 8.4.4, TypeScript 7.1.2,
+  `@types/node` 26.6.12, `@types/react` 19.3.4 e `lucide-react` 1.94.0.
+
 ## [1.2.3] - 2026-12-07
 
 ### Alterado
