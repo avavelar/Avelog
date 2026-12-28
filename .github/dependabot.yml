@@ -9,6 +9,13 @@ updates:
       time: '08:00'
       timezone: America/Sao_Paulo
     open-pull-requests-limit: 5
+    # O ssh2 2.x removeu compatibilidades necessárias para equipamentos
+    # antigos (ex.: workaround BAD_DHGEX para servidores Cisco-1.25).
+    # Mantém apenas atualizações 1.x (patch/minor) para não quebrar conexões.
+    ignore:
+      - dependency-name: 'ssh2'
+        update-types:
+          - 'version-update:semver-major'
     groups:
       production-patch:
         dependency-type: production
